@@ -1,0 +1,7 @@
+Primary accent: emerald-600
+Hover: emerald-700
+Background: neutral-50
+Cards/nav: white
+Text: neutral-950
+Secondary text: neutral-600
+Font: Manrope
