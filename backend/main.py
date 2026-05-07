@@ -21,6 +21,12 @@ def search_food(search: SearchRequest):
   #testing
   print("Food:", search.food)
   print("Location:", search.location)
+  print("Vibe:", search.vibe)
+  print("Open Now:", search.openNow)
+  print("Max Price:", search.maxPrice)
+  print("Max Distance:", search.maxDistance)
+  print("Min Rating:", search.minRating)
+  print("")
   
   return [
         {
@@ -28,7 +34,7 @@ def search_food(search: SearchRequest):
             "rating": 4.5,
             "price": "$$",
             "distance": "0.8 km",
-            "tags": [search.food, "Quick bite"],
+            "tags": [search.food, search.vibe or "Quick bite"],
             "location": search.location,
         },
         {
