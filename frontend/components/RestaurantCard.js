@@ -10,6 +10,10 @@ export default function RestaurantCard({ restaurant }) {
           <h3 className="text-xl font-bold tracking-tight text-neutral-950">
             {restaurant.name}
           </h3>
+
+          <p className="mt-2 text-sm leading-5 text-neutral-600">
+            {restaurant.address}
+          </p>
         </div>
 
         <div className="rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700">

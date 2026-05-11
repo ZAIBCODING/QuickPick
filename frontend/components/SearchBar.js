@@ -161,7 +161,11 @@ export default function SearchBar({ onSearch }) {
           <button
             type="button"
             onClick={() => setIsVibeOpen(!isVibeOpen)}
-            className="inline-flex items-center justify-center gap-x-2 rounded-2xl border border-neutral-200 bg-white px-4 py-3 text-sm font-semibold text-neutral-800 shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
+            className={`inline-flex items-center justify-center gap-x-2 rounded-2xl border px-4 py-3 text-sm font-semibold shadow-sm transition ${
+              vibeQuery
+                ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                : "border-neutral-200 bg-white text-neutral-800 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
+            }`}
           >
             {vibeQuery || "Vibe"}
             <svg

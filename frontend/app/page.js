@@ -27,6 +27,7 @@ export default function Home() {
       }
 
       const data = await response.json();
+      console.log("Backend data:", data);
       setRestaurants(data);
     } catch (err) {
       setError("Something went wrong while searching.");
@@ -45,7 +46,7 @@ export default function Home() {
           </p>
 
           <h1 className="text-4xl font-bold tracking-tight text-neutral-950 sm:text-6xl">
-            Pick your prefered food spot Quick
+            Pick your preferred food spot Quick
           </h1>
 
           <p className="mt-5 text-lg text-neutral-600">
