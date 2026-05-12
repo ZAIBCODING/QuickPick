@@ -32,6 +32,40 @@ def calculate_distance_km(origin_lat, origin_lng, place_lat, place_lng):
     return earth_radius_km * c
 
 
+def resolve_location_coordinates(location: str):
+    location_query = f"{location}"
+
+    headers = {
+        "Content-Type": "application/json",
+        "X-Goog-Api-Key": GOOGLE_PLACES_API_KEY,
+        "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.location",
+    }
+
+    body = {
+        "textQuery": location_query,
+        "maxResultCount": 1,
+    }
+
+    response = httpx.post(PLACES_TEXT_SEARCH_URL, headers=headers, json=body)
+    response.raise_for_status()
+
+    data = response.json()
+    places = data.get("places", [])
+
+    if not places:
+        return None
+
+    place_location = places[0].get("location")
+
+    if not place_location:
+        return None
+
+    return {
+        "lat": place_location.get("latitude"),
+        "lng": place_location.get("longitude"),
+    }
+
+
 def convert_price_level(price_level):
     price_map = {
         "PRICE_LEVEL_INEXPENSIVE": "$",
@@ -65,40 +99,6 @@ def build_price_levels(max_price):
     return price_levels[:max_price_int]
 
 
-def resolve_location_coordinates(location: str):
-    location_query = f"{location}, Toronto, ON, Canada"
-
-    headers = {
-        "Content-Type": "application/json",
-        "X-Goog-Api-Key": GOOGLE_PLACES_API_KEY,
-        "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.location",
-    }
-
-    body = {
-        "textQuery": location_query,
-        "maxResultCount": 1,
-    }
-
-    response = httpx.post(PLACES_TEXT_SEARCH_URL, headers=headers, json=body)
-    response.raise_for_status()
-
-    data = response.json()
-    places = data.get("places", [])
-
-    if not places:
-        return None
-
-    place_location = places[0].get("location")
-
-    if not place_location:
-        return None
-
-    return {
-        "lat": place_location.get("latitude"),
-        "lng": place_location.get("longitude"),
-    }
-
-
 def format_google_places(google_response, food_query, origin_coordinates):
     places = google_response.get("places", [])
     formatted_places = []
@@ -110,6 +110,7 @@ def format_google_places(google_response, food_query, origin_coordinates):
         place_lng = place_location.get("longitude")
 
         distance = "Unknown"
+        distance_km = None
 
         if (
             origin_coordinates
@@ -131,11 +132,32 @@ def format_google_places(google_response, food_query, origin_coordinates):
             "rating": place.get("rating", "N/A"),
             "price": convert_price_level(place.get("priceLevel")),
             "distance": distance,
+            "distanceKm": distance_km,
             "address": place.get("formattedAddress", "Address unavailable"),
             "tags": [food_query],
         })
 
     return formatted_places
+
+
+def filter_by_distance(restaurants, max_distance):
+    if not max_distance:
+        return restaurants
+
+    try:
+        max_distance_km = int(max_distance) / 1000
+    except ValueError:
+        return restaurants
+
+    filtered_restaurants = []
+
+    for restaurant in restaurants:
+        distance_km = restaurant.get("distanceKm")
+
+        if distance_km is not None and distance_km <= max_distance_km:
+            filtered_restaurants.append(restaurant)
+
+    return filtered_restaurants
 
 
 def search_google_places(
@@ -161,6 +183,38 @@ def search_google_places(
 
     radius = int(max_distance) if max_distance else 3000
 
+    filter_price_levels = []
+
+    if max_price == "$$$$":
+        filter_price_levels = [
+            "PRICE_LEVEL_INEXPENSIVE",
+            "PRICE_LEVEL_MODERATE",
+            "PRICE_LEVEL_EXPENSIVE",
+            "PRICE_LEVEL_VERY_EXPENSIVE",
+        ]
+    elif max_price == "$$$":
+        filter_price_levels = [
+            "PRICE_LEVEL_INEXPENSIVE",
+            "PRICE_LEVEL_MODERATE",
+            "PRICE_LEVEL_EXPENSIVE",
+        ]
+    elif max_price == "$$":
+        filter_price_levels = [
+            "PRICE_LEVEL_INEXPENSIVE",
+            "PRICE_LEVEL_MODERATE",
+        ]
+    elif max_price == "$":
+        filter_price_levels = [
+            "PRICE_LEVEL_INEXPENSIVE",
+        ]
+    else:
+        filter_price_levels = [
+            "PRICE_LEVEL_INEXPENSIVE",
+            "PRICE_LEVEL_MODERATE",
+            "PRICE_LEVEL_EXPENSIVE",
+            "PRICE_LEVEL_VERY_EXPENSIVE",
+        ]
+
     headers = {
         "Content-Type": "application/json",
         "X-Goog-Api-Key": GOOGLE_PLACES_API_KEY,
@@ -169,7 +223,9 @@ def search_google_places(
 
     body = {
         "textQuery": text_query,
-        "maxResultCount": 16,
+        "maxResultCount": 10,
+        "priceLevels": filter_price_levels,
+        "minRating": min_rating,
     }
 
     if origin_coordinates:
@@ -195,8 +251,13 @@ def search_google_places(
         body["priceLevels"] = price_levels
 
     response = httpx.post(PLACES_TEXT_SEARCH_URL, headers=headers, json=body)
+    print("Google status:", response.status_code)
+    print("Google response:", response.text)
     response.raise_for_status()
 
     google_response = response.json()
 
-    return format_google_places(google_response, food, origin_coordinates)
+    restaurants = format_google_places(google_response, food, origin_coordinates)
+    restaurants = filter_by_distance(restaurants, max_distance)
+
+    return restaurants

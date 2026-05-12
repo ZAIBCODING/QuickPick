@@ -22,8 +22,18 @@ def search_food(search: SearchRequest):
   #testing
   print("Food:", search.food)
   print("Location:", search.location)
+  print("Max Price:", search.maxPrice)
+  print("Max Price Type:", type(search.maxPrice))
   
-  google_response = search_google_places(search.food, search.location)
-  
+  google_response = search_google_places(
+    food=search.food,
+    location=search.location,
+    vibe=search.vibe,
+    open_now=search.openNow,
+    max_price=search.maxPrice,
+    max_distance=search.maxDistance,
+    min_rating=search.minRating,
+)
+
   print(google_response)
   return google_response
