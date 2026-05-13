@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from schemas import SearchRequest
-from places import search_google_places
+from places import search_google_places, get_place_details
 
 app = FastAPI()
 
@@ -33,7 +33,11 @@ def search_food(search: SearchRequest):
     max_price=search.maxPrice,
     max_distance=search.maxDistance,
     min_rating=search.minRating,
-)
+  )
 
   print(google_response)
   return google_response
+
+@app.get("/api/details/{place_id}")
+def get_place_details_route(place_id: str):
+  return get_place_details(place_id)

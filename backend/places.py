@@ -223,7 +223,7 @@ def search_google_places(
 
     body = {
         "textQuery": text_query,
-        "maxResultCount": 10,
+        "maxResultCount": 12,
         "priceLevels": filter_price_levels,
         "minRating": min_rating,
     }
@@ -261,3 +261,34 @@ def search_google_places(
     restaurants = filter_by_distance(restaurants, max_distance)
 
     return restaurants
+
+def get_place_details(place_id):
+    url = f"https://places.googleapis.com/v1/places/{place_id}"
+
+    headers = {
+        "Content-Type": "application/json",
+        "X-Goog-Api-Key": GOOGLE_PLACES_API_KEY,
+        "X-Goog-FieldMask": "id,displayName,formattedAddress,rating,priceLevel,currentOpeningHours,internationalPhoneNumber,websiteUri,googleMapsUri",
+    }
+
+    response = httpx.get(url, headers=headers)
+
+    print("Google status:", response.status_code)
+    print("Google response:", response.text)
+
+    response.raise_for_status()
+
+    place = response.json()
+
+    return {
+        "id": place.get("id"),
+        "name": place.get("displayName", {}).get("text", "Unknown Restaurant"),
+        "address": place.get("formattedAddress", "Address unavailable"),
+        "rating": place.get("rating", "N/A"),
+        "price": convert_price_level(place.get("priceLevel")),
+        "phone": place.get("internationalPhoneNumber", "Phone unavailable"),
+        "website": place.get("websiteUri"),
+        "googleMapsUrl": place.get("googleMapsUri"),
+        "openNow": place.get("currentOpeningHours", {}).get("openNow"),
+        "weekdayDescriptions": place.get("currentOpeningHours", {}).get("weekdayDescriptions", []),
+    }

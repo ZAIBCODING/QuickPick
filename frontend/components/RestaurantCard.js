@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function RestaurantCard({ restaurant }) {
   return (
     <article className="rounded-3xl border border-neutral-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
@@ -48,12 +50,14 @@ export default function RestaurantCard({ restaurant }) {
         </div>
       </div>
 
-      <button
-        type="button"
-        className="mt-5 w-full rounded-2xl border border-neutral-200 bg-white px-4 py-3 text-sm font-semibold text-neutral-800 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
+      <Link
+        href={`/restaurant/${restaurant.id}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-5 block w-full rounded-2xl border border-neutral-200 bg-white px-4 py-3 text-center text-sm font-semibold text-neutral-800 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
       >
         View details
-      </button>
+      </Link>
     </article>
   );
 }
