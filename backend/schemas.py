@@ -8,3 +8,9 @@ class SearchRequest(BaseModel):
     maxPrice: int | None = None
     maxDistance: int | None = None
     minRating: float | None = None
+    latitude: float | None = None
+    longitude: float | None = None
+
+class ReverseLocationRequest(BaseModel):
+    latitude: float
+    longitude: float

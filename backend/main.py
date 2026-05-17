@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from schemas import SearchRequest
-from places import search_google_places, get_place_details
+from schemas import SearchRequest, ReverseLocationRequest
+from places import search_google_places, get_place_details, get_readable_location
 
 app = FastAPI()
 
@@ -33,6 +33,8 @@ def search_food(search: SearchRequest):
     max_price=search.maxPrice,
     max_distance=search.maxDistance,
     min_rating=search.minRating,
+    latitude=search.latitude,
+    longitude=search.longitude,
   )
 
   print(google_response)
@@ -41,3 +43,7 @@ def search_food(search: SearchRequest):
 @app.get("/api/details/{place_id}")
 def get_place_details_route(place_id: str):
   return get_place_details(place_id)
+
+@app.post("/api/reverse-location")
+def reverse_location(location: ReverseLocationRequest):
+    return get_readable_location(location.latitude, location.longitude)

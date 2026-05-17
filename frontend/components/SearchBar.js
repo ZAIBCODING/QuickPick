@@ -17,6 +17,11 @@ export default function SearchBar({ onSearch }) {
   const [maxDistanceQuery, setMaxDistanceQuery] = useState(""); // max distance
   const [minRatingQuery, setMinRatingQuery] = useState(""); // min rating
 
+  const [userLatitude, setUserLatitude] = useState(null);
+  const [userLongitude, setUserLongitude] = useState(null);
+  const [usingCurrentLocation, setUsingCurrentLocation] = useState(false);
+  const [isLocating, setIsLocating] = useState(false);
+
   useEffect(() => {
     function handleClickOutside(event) {
       if (
@@ -99,6 +104,8 @@ export default function SearchBar({ onSearch }) {
       maxPrice: maxPriceQuery || null,
       maxDistance: maxDistanceQuery || null,
       minRating: minRatingQuery || null,
+      latitude: userLatitude,
+      longitude: userLongitude,
     };
 
     // check if both inputs entered
@@ -111,60 +118,107 @@ export default function SearchBar({ onSearch }) {
     onSearch(searchData);
   }
 
-  function useUserLocation() {
-    // To be implemented later
+  async function handleUseCurrentLocation() {
+    if (!navigator.geolocation) {
+      console.log("Geolocation is not supported.");
+      return;
+    }
+
+    setIsLocating(true);
+
+    navigator.geolocation.getCurrentPosition(
+      async function (position) {
+        try {
+          const latitude = position.coords.latitude;
+          const longitude = position.coords.longitude;
+
+          setUserLatitude(latitude);
+          setUserLongitude(longitude);
+          setUsingCurrentLocation(true);
+
+          const response = await fetch(
+            "http://localhost:8000/api/reverse-location",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                latitude,
+                longitude,
+              }),
+            },
+          );
+
+          const data = await response.json();
+
+          setLocationQuery(data.location);
+        } catch (err) {
+          console.error("Reverse location error:", err);
+        } finally {
+          setIsLocating(false);
+        }
+      },
+      function (error) {
+        console.error("Location error:", error);
+        setIsLocating(false);
+      },
+    );
   }
 
   return (
-    <section
-      id="search"
-      className="rounded-3xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-5"
-    >
+    <section id="search" className="w-full">
       <form
         onSubmit={handleSubmit}
-        className="grid gap-4 md:grid-cols-[1fr_1fr_auto]"
+        className="flex flex-col overflow-hidden rounded-xl bg-white shadow-2xl md:flex-row"
       >
-        <div>
-          <label className="mb-2 block text-sm font-semibold text-neutral-950">
-            What are you craving?
-          </label>
+        <input
+          type="text"
+          className="h-14 min-w-0 flex-1 border-b border-neutral-200 px-5 text-base text-neutral-950 outline-none placeholder:text-neutral-400 md:border-b-0 md:border-r"
+          placeholder="Chinese, pizza, coffee..."
+          onChange={handleFoodChange}
+        />
+
+        <div className="relative min-w-0 flex-1 border-b border-neutral-200 md:border-b-0">
           <input
             type="text"
-            className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm text-neutral-950 outline-none transition placeholder:text-neutral-400 focus:border-emerald-600 focus:bg-white focus:ring-4 focus:ring-emerald-100"
-            placeholder="Chinese, pizza, coffee, dessert..."
-            onChange={handleFoodChange}
-          />
-        </div>
-        <div>
-          <label className="mb-2 block text-sm font-semibold text-neutral-950">
-            Where?
-          </label>
-          <input
-            type="text"
-            className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm text-neutral-950 outline-none transition placeholder:text-neutral-400 focus:border-emerald-600 focus:bg-white focus:ring-4 focus:ring-emerald-100"
-            placeholder="CN Tower, Lakeshore, Union Station..."
+            value={locationQuery}
+            className="h-14 w-full px-5 pr-36 text-base text-neutral-950 outline-none placeholder:text-neutral-400"
+            placeholder="Toronto, CN Tower, Shibuya..."
             onChange={handleLocationChange}
           />
-        </div>
-        <div className="flex items-end">
+
           <button
-            type="submit"
-            className="w-full rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 md:w-auto"
+            type="button"
+            onClick={handleUseCurrentLocation}
+            disabled={isLocating}
+            className={`absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-full px-3 py-1.5 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-70 sm:inline-flex ${
+              usingCurrentLocation
+                ? "bg-rose-50 text-rose-700 hover:bg-rose-100"
+                : "bg-neutral-100 text-neutral-700 hover:bg-rose-50 hover:text-rose-700"
+            }`}
           >
-            Find food
+            {isLocating ? "Finding..." : "Use location"}
           </button>
         </div>
+
+        <button
+          type="submit"
+          className="h-14 bg-rose-600 px-7 text-base font-bold text-white transition hover:bg-rose-700"
+        >
+          Find
+        </button>
       </form>
 
-      <div className="mt-5 flex flex-wrap items-center gap-3">
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
         <div ref={vibeDropdownRef} className="relative inline-block">
           <button
             type="button"
             onClick={() => setIsVibeOpen(!isVibeOpen)}
-            className={`inline-flex items-center justify-center gap-x-2 rounded-2xl border px-4 py-3 text-sm font-semibold shadow-sm transition ${
+            className={`inline-flex h-9 items-center justify-center gap-x-2 rounded-full border px-4 text-sm font-semibold shadow-sm transition ${
               vibeQuery
-                ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                : "border-neutral-200 bg-white text-neutral-800 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
+                ? "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
+                : "border-neutral-200 bg-white/95 text-neutral-800 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
             }`}
           >
             {vibeQuery || "Vibe"}
@@ -173,7 +227,7 @@ export default function SearchBar({ onSearch }) {
               fill="currentColor"
               aria-hidden="true"
               className={`size-5 text-neutral-400 transition ${
-                isVibeOpen ? "rotate-180 text-emerald-600" : ""
+                isVibeOpen ? "rotate-180 text-rose-600" : ""
               }`}
             >
               <path
@@ -183,60 +237,68 @@ export default function SearchBar({ onSearch }) {
               />
             </svg>
           </button>
+
           {isVibeOpen && (
-            <div className="absolute left-0 z-30 mt-2 w-56 overflow-hidden rounded-2xl border border-neutral-200 bg-white p-2 shadow-lg">
+            <div className="absolute left-0 z-30 mt-2 w-56 overflow-hidden rounded-2xl border border-neutral-200 bg-white p-2 shadow-xl">
               <button
                 type="button"
-                className="block w-full rounded-xl px-3 py-2 text-left text-sm font-medium text-neutral-700 transition hover:bg-emerald-50 hover:text-emerald-700"
+                className="block w-full rounded-xl px-3 py-2 text-left text-sm font-medium text-neutral-700 transition hover:bg-rose-50 hover:text-rose-700"
                 onClick={() => handleVibeChange("")}
               >
                 Any vibe
               </button>
+
               <button
                 type="button"
-                className="block w-full rounded-xl px-3 py-2 text-left text-sm font-medium text-neutral-700 transition hover:bg-emerald-50 hover:text-emerald-700"
+                className="block w-full rounded-xl px-3 py-2 text-left text-sm font-medium text-neutral-700 transition hover:bg-rose-50 hover:text-rose-700"
                 onClick={() => handleVibeChange("Late Night")}
               >
                 Late Night
               </button>
+
               <button
                 type="button"
-                className="block w-full rounded-xl px-3 py-2 text-left text-sm font-medium text-neutral-700 transition hover:bg-emerald-50 hover:text-emerald-700"
+                className="block w-full rounded-xl px-3 py-2 text-left text-sm font-medium text-neutral-700 transition hover:bg-rose-50 hover:text-rose-700"
                 onClick={() => handleVibeChange("Coffee & Chill")}
               >
                 Coffee & Chill
               </button>
+
               <button
                 type="button"
-                className="block w-full rounded-xl px-3 py-2 text-left text-sm font-medium text-neutral-700 transition hover:bg-emerald-50 hover:text-emerald-700"
+                className="block w-full rounded-xl px-3 py-2 text-left text-sm font-medium text-neutral-700 transition hover:bg-rose-50 hover:text-rose-700"
                 onClick={() => handleVibeChange("Dessert Run")}
               >
                 Dessert Run
               </button>
+
               <button
                 type="button"
-                className="block w-full rounded-xl px-3 py-2 text-left text-sm font-medium text-neutral-700 transition hover:bg-emerald-50 hover:text-emerald-700"
+                className="block w-full rounded-xl px-3 py-2 text-left text-sm font-medium text-neutral-700 transition hover:bg-rose-50 hover:text-rose-700"
                 onClick={() => handleVibeChange("Date Spot")}
               >
                 Date Spot
               </button>
+
               <button
                 type="button"
-                className="block w-full rounded-xl px-3 py-2 text-left text-sm font-medium text-neutral-700 transition hover:bg-emerald-50 hover:text-emerald-700"
+                className="block w-full rounded-xl px-3 py-2 text-left text-sm font-medium text-neutral-700 transition hover:bg-rose-50 hover:text-rose-700"
                 onClick={() => handleVibeChange("Quick Bite")}
               >
                 Quick Bite
               </button>
+
               <button
                 type="button"
-                className="block w-full rounded-xl px-3 py-2 text-left text-sm font-medium text-neutral-700 transition hover:bg-emerald-50 hover:text-emerald-700"
+                className="block w-full rounded-xl px-3 py-2 text-left text-sm font-medium text-neutral-700 transition hover:bg-rose-50 hover:text-rose-700"
                 onClick={() => handleVibeChange("Group Meal")}
               >
                 Group Meal
               </button>
+
               <button
                 type="button"
-                className="block w-full rounded-xl px-3 py-2 text-left text-sm font-medium text-neutral-700 transition hover:bg-emerald-50 hover:text-emerald-700"
+                className="block w-full rounded-xl px-3 py-2 text-left text-sm font-medium text-neutral-700 transition hover:bg-rose-50 hover:text-rose-700"
                 onClick={() => handleVibeChange("Healthy Choice")}
               >
                 Healthy Choice
@@ -244,24 +306,26 @@ export default function SearchBar({ onSearch }) {
             </div>
           )}
         </div>
+
         <button
           type="button"
           onClick={handleOpenChange}
-          className={`inline-flex items-center justify-center gap-x-2 rounded-2xl border px-4 py-3 text-sm font-semibold shadow-sm transition ${
+          className={`inline-flex h-9 items-center justify-center gap-x-2 rounded-full border px-4 text-sm font-semibold shadow-sm transition ${
             openQuery
-              ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-              : "border-neutral-200 bg-white text-neutral-800 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
+              ? "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
+              : "border-neutral-200 bg-white/95 text-neutral-800 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
           }`}
         >
           Open Now
         </button>
+
         <select
           value={maxPriceQuery}
           onChange={handleMaxPriceChange}
-          className={`rounded-2xl border px-4 py-3 text-sm font-semibold shadow-sm outline-none transition hover:border-emerald-200 hover:bg-emerald-50 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100 ${
+          className={`h-9 rounded-full border px-4 text-sm font-semibold shadow-sm outline-none transition hover:border-rose-200 hover:bg-rose-50 focus:border-rose-600 focus:ring-4 focus:ring-rose-100 ${
             maxPriceQuery
-              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-              : "border-neutral-200 bg-white text-neutral-800"
+              ? "border-rose-200 bg-rose-50 text-rose-700"
+              : "border-neutral-200 bg-white/95 text-neutral-800"
           }`}
         >
           <option value="">Any price</option>
@@ -274,10 +338,10 @@ export default function SearchBar({ onSearch }) {
         <select
           value={maxDistanceQuery}
           onChange={handleMaxDistanceChange}
-          className={`rounded-2xl border px-4 py-3 text-sm font-semibold shadow-sm outline-none transition hover:border-emerald-200 hover:bg-emerald-50 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100 ${
+          className={`h-9 rounded-full border px-4 text-sm font-semibold shadow-sm outline-none transition hover:border-rose-200 hover:bg-rose-50 focus:border-rose-600 focus:ring-4 focus:ring-rose-100 ${
             maxDistanceQuery
-              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-              : "border-neutral-200 bg-white text-neutral-800"
+              ? "border-rose-200 bg-rose-50 text-rose-700"
+              : "border-neutral-200 bg-white/95 text-neutral-800"
           }`}
         >
           <option value="">Any distance</option>
@@ -290,10 +354,10 @@ export default function SearchBar({ onSearch }) {
         <select
           value={minRatingQuery}
           onChange={handleMinRatingChange}
-          className={`rounded-2xl border px-4 py-3 text-sm font-semibold shadow-sm outline-none transition hover:border-emerald-200 hover:bg-emerald-50 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100 ${
+          className={`h-9 rounded-full border px-4 text-sm font-semibold shadow-sm outline-none transition hover:border-rose-200 hover:bg-rose-50 focus:border-rose-600 focus:ring-4 focus:ring-rose-100 ${
             minRatingQuery
-              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-              : "border-neutral-200 bg-white text-neutral-800"
+              ? "border-rose-200 bg-rose-50 text-rose-700"
+              : "border-neutral-200 bg-white/95 text-neutral-800"
           }`}
         >
           <option value="">Any rating</option>
@@ -302,10 +366,6 @@ export default function SearchBar({ onSearch }) {
           <option value="4.5">4.5+ stars</option>
         </select>
       </div>
-
-      <p className="mt-3 text-sm text-neutral-600">
-        Search by cuisine, craving, landmark, or neighbourhood.
-      </p>
     </section>
   );
 }

@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default async function Details({ params }) {
   const { id } = await params;
   const placeId = decodeURIComponent(id);
@@ -11,112 +13,231 @@ export default async function Details({ params }) {
 
   if (!response.ok) {
     return (
-      <main className="min-h-screen bg-neutral-50 px-6 py-16">
-        <div className="mx-auto max-w-3xl rounded-3xl border border-red-200 bg-white p-8 shadow-sm">
-          <p className="text-sm font-semibold text-red-600">
-            Could not load restaurant details.
-          </p>
-          <p className="mt-2 text-neutral-600">
-            Try going back to the search page and opening the restaurant again.
-          </p>
-        </div>
+      <main className="min-h-screen bg-neutral-50">
+        <header className="border-b border-neutral-200 bg-white">
+          <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+            <Link
+              href="/"
+              className="text-3xl font-extrabold tracking-tight text-neutral-950"
+            >
+              Quick<span className="text-rose-600">Pick</span>
+            </Link>
+          </nav>
+        </header>
+
+        <section className="mx-auto max-w-3xl px-6 py-16">
+          <div className="rounded-3xl border border-red-200 bg-white p-8 shadow-sm">
+            <p className="text-sm font-semibold text-red-600">
+              Could not load restaurant details.
+            </p>
+
+            <p className="mt-2 text-neutral-600">
+              Try going back to the search page and opening the restaurant
+              again.
+            </p>
+
+            <Link
+              href="/"
+              className="mt-6 inline-flex rounded-2xl bg-rose-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-rose-700"
+            >
+              Back to search
+            </Link>
+          </div>
+        </section>
       </main>
     );
   }
 
   const restaurant = await response.json();
+  const todayIndex = new Date().getDay();
+  const googleTodayIndex = todayIndex === 0 ? 6 : todayIndex - 1;
 
   return (
-    <main className="min-h-screen bg-neutral-50 px-6 py-16">
-      <section className="mx-auto max-w-4xl">
-        <div className="rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8">
-          <p className="mb-3 text-sm font-semibold uppercase tracking-wide text-emerald-600">
+    <main className="min-h-screen bg-neutral-50">
+      <header className="border-b border-neutral-200 bg-white">
+        <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+          <Link
+            href="/"
+            className="text-3xl font-extrabold tracking-tight text-neutral-950"
+          >
+            Quick<span className="text-rose-600">Pick</span>
+          </Link>
+
+          <Link
+            href="/"
+            className="rounded-full border border-neutral-200 px-4 py-2 text-sm font-semibold text-neutral-700 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+          >
+            Back to search
+          </Link>
+        </nav>
+      </header>
+
+      <section className="mx-auto max-w-6xl px-6 py-10">
+        <div className="mb-8">
+          <p className="text-sm font-bold uppercase tracking-wide text-rose-600">
             Restaurant details
           </p>
 
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight text-neutral-950 sm:text-4xl">
-                {restaurant.name}
-              </h1>
+          <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-neutral-950 sm:text-5xl">
+            {restaurant.name}
+          </h1>
 
-              <p className="mt-3 max-w-2xl text-neutral-600">
-                {restaurant.address}
-              </p>
-            </div>
-
-            <div className="rounded-full bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700">
-              {restaurant.price}
-            </div>
-          </div>
-
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="rounded-2xl bg-neutral-50 p-4">
-              <p className="text-sm text-neutral-500">Rating</p>
-              <p className="mt-1 text-lg font-semibold text-neutral-950">
-                {restaurant.rating} stars
-              </p>
-            </div>
-
-            <div className="rounded-2xl bg-neutral-50 p-4">
-              <p className="text-sm text-neutral-500">Open now</p>
-              <p className="mt-1 text-lg font-semibold text-neutral-950">
-                {restaurant.openNow === true
-                  ? "Yes"
-                  : restaurant.openNow === false
-                    ? "No"
-                    : "Unknown"}
-              </p>
-            </div>
-
-            <div className="rounded-2xl bg-neutral-50 p-4">
-              <p className="text-sm text-neutral-500">Phone</p>
-              <p className="mt-1 text-lg font-semibold text-neutral-950">
-                {restaurant.phone}
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            {restaurant.googleMapsUrl && (
-              <a
-                href={restaurant.googleMapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-2xl bg-emerald-600 px-5 py-3 text-center text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
-              >
-                Open in Google Maps
-              </a>
-            )}
-
-            {restaurant.website && (
-              <a
-                href={restaurant.website}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-2xl border border-neutral-200 bg-white px-5 py-3 text-center text-sm font-semibold text-neutral-800 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
-              >
-                Visit website
-              </a>
-            )}
-          </div>
+          <p className="mt-4 max-w-3xl text-lg text-neutral-600">
+            {restaurant.address}
+          </p>
         </div>
 
-        {restaurant.weekdayDescriptions?.length > 0 && (
-          <div className="mt-6 rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8">
-            <h2 className="text-xl font-bold tracking-tight text-neutral-950">
-              Opening hours
-            </h2>
+        <div className="mb-8 overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-sm">
+          {restaurant.photoUrl ? (
+            <img
+              src={restaurant.photoUrl}
+              alt={restaurant.name}
+              className="h-[320px] w-full object-cover sm:h-[420px]"
+            />
+          ) : (
+            <div className="flex h-[320px] w-full items-center justify-center bg-neutral-100 sm:h-[420px]">
+              <p className="text-sm font-semibold text-neutral-500">
+                No restaurant photo available
+              </p>
+            </div>
+          )}
+        </div>
 
-            <div className="mt-4 space-y-2">
-              {restaurant.weekdayDescriptions.map((day) => (
-                <p key={day} className="text-sm text-neutral-600">
-                  {day}
-                </p>
-              ))}
+        <div className="grid gap-6 lg:grid-cols-[1.5fr_0.9fr]">
+          <div className="space-y-6">
+            <div className="rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-sm font-semibold text-neutral-500">
+                    Overview
+                  </p>
+
+                  <h2 className="mt-1 text-2xl font-bold tracking-tight text-neutral-950">
+                    Quick summary
+                  </h2>
+                </div>
+
+                <div className="rounded-full bg-rose-50 px-4 py-2 text-sm font-bold text-rose-700">
+                  {restaurant.price || "N/A"}
+                </div>
+              </div>
+
+              <div className="mt-6 grid gap-3 sm:grid-cols-3">
+                <div className="rounded-2xl bg-neutral-50 p-4">
+                  <p className="text-sm text-neutral-500">Rating</p>
+                  <p className="mt-1 text-xl font-bold text-neutral-950">
+                    {restaurant.rating} stars
+                  </p>
+                </div>
+
+                <div className="rounded-2xl bg-neutral-50 p-4">
+                  <p className="text-sm text-neutral-500">Open now</p>
+                  <p className="mt-1 text-xl font-bold text-neutral-950">
+                    {restaurant.openNow === true
+                      ? "Yes"
+                      : restaurant.openNow === false
+                        ? "No"
+                        : "Unknown"}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl bg-neutral-50 p-4">
+                  <p className="text-sm text-neutral-500">Phone</p>
+                  <p className="mt-1 break-words text-base font-bold text-neutral-950">
+                    {restaurant.phone || "Unavailable"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                {restaurant.googleMapsUrl && (
+                  <a
+                    href={restaurant.googleMapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-2xl bg-rose-600 px-5 py-3 text-center text-sm font-bold text-white shadow-sm transition hover:bg-rose-700"
+                  >
+                    Open in Google Maps
+                  </a>
+                )}
+
+                {restaurant.website && (
+                  <a
+                    href={restaurant.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-2xl border border-neutral-200 bg-white px-5 py-3 text-center text-sm font-bold text-neutral-800 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+                  >
+                    Visit website
+                  </a>
+                )}
+              </div>
             </div>
           </div>
-        )}
+
+          <aside className="space-y-6">
+            <div className="rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm">
+              <h2 className="text-2xl font-bold tracking-tight text-neutral-950">
+                Location
+              </h2>
+
+              <p className="mt-3 text-sm leading-6 text-neutral-600">
+                {restaurant.address}
+              </p>
+
+              {restaurant.googleMapsUrl && (
+                <a
+                  href={restaurant.googleMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-5 block rounded-2xl border border-neutral-200 bg-neutral-50 px-5 py-3 text-center text-sm font-bold text-neutral-800 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+                >
+                  View directions
+                </a>
+              )}
+            </div>
+
+            {restaurant.weekdayDescriptions?.length > 0 && (
+              <div className="rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm">
+                <p className="text-sm font-bold uppercase tracking-wide text-rose-600">
+                  Hours
+                </p>
+
+                <h2 className="mt-1 text-2xl font-bold tracking-tight text-neutral-950">
+                  Opening hours
+                </h2>
+
+                <div className="mt-5 space-y-3">
+                  {restaurant.weekdayDescriptions.map((day, index) => {
+                    const [dayName, hours] = day.split(": ");
+
+                    return (
+                      <div
+                        key={day}
+                        className="grid grid-cols-[48px_1fr_auto] items-center gap-3 text-sm"
+                      >
+                        <p className="font-bold text-neutral-950">
+                          {dayName.slice(0, 3)}
+                        </p>
+
+                        <p className="font-medium text-neutral-700">
+                          {hours || "Hours unavailable"}
+                        </p>
+
+                        {index === googleTodayIndex &&
+                          restaurant.openNow === true && (
+                            <p className="whitespace-nowrap font-bold text-rose-600">
+                              Open now
+                            </p>
+                          )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </aside>
+        </div>
       </section>
     </main>
   );

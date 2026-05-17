@@ -168,8 +168,16 @@ def search_google_places(
     max_price: int | None = None,
     max_distance: int | None = None,
     min_rating: float | None = None,
+    latitude: float | None = None,
+    longitude: float | None = None,
 ):
-    origin_coordinates = resolve_location_coordinates(location)
+    if latitude is not None and longitude is not None:
+      origin_coordinates = {
+          "lat": latitude,
+          "lng": longitude,
+      }
+    else:
+        origin_coordinates = resolve_location_coordinates(location)
 
     text_query_parts = []
 
@@ -223,7 +231,7 @@ def search_google_places(
 
     body = {
         "textQuery": text_query,
-        "maxResultCount": 12,
+        "maxResultCount": 9,
         "priceLevels": filter_price_levels,
         "minRating": min_rating,
     }
@@ -262,13 +270,37 @@ def search_google_places(
 
     return restaurants
 
+def get_place_photo_url(photo_name: str):
+    if not photo_name:
+        return None
+
+    photo_media_url = f"https://places.googleapis.com/v1/{photo_name}/media"
+
+    params = {
+        "key": GOOGLE_PLACES_API_KEY,
+        "maxWidthPx": 1200,
+        "maxHeightPx": 800,
+        "skipHttpRedirect": "true",
+    }
+
+    response = httpx.get(photo_media_url, params=params)
+
+    print("Photo status:", response.status_code)
+    print("Photo response:", response.text)
+
+    response.raise_for_status()
+
+    photo_data = response.json()
+
+    return photo_data.get("photoUri")
+
 def get_place_details(place_id):
     url = f"https://places.googleapis.com/v1/places/{place_id}"
 
     headers = {
         "Content-Type": "application/json",
         "X-Goog-Api-Key": GOOGLE_PLACES_API_KEY,
-        "X-Goog-FieldMask": "id,displayName,formattedAddress,rating,priceLevel,currentOpeningHours,internationalPhoneNumber,websiteUri,googleMapsUri",
+        "X-Goog-FieldMask": "id,displayName,formattedAddress,rating,priceLevel,currentOpeningHours,internationalPhoneNumber,websiteUri,googleMapsUri,photos",
     }
 
     response = httpx.get(url, headers=headers)
@@ -279,6 +311,11 @@ def get_place_details(place_id):
     response.raise_for_status()
 
     place = response.json()
+
+    photos = place.get("photos", [])
+    first_photo = photos[0] if photos else None
+    photo_name = first_photo.get("name") if first_photo else None
+    photo_url = get_place_photo_url(photo_name) if photo_name else None
 
     return {
         "id": place.get("id"),
@@ -291,4 +328,49 @@ def get_place_details(place_id):
         "googleMapsUrl": place.get("googleMapsUri"),
         "openNow": place.get("currentOpeningHours", {}).get("openNow"),
         "weekdayDescriptions": place.get("currentOpeningHours", {}).get("weekdayDescriptions", []),
+        "photoUrl": photo_url,
+    }
+
+def get_address_component(address_components, component_type):
+    for component in address_components:
+        if component_type in component.get("types", []):
+            return component.get("long_name")
+
+    return None
+
+
+def get_readable_location(latitude, longitude):
+    url = "https://maps.googleapis.com/maps/api/geocode/json"
+
+    params = {
+        "latlng": f"{latitude},{longitude}",
+        "key": GOOGLE_PLACES_API_KEY,
+    }
+
+    response = httpx.get(url, params=params)
+
+    print("Reverse geocode status:", response.status_code)
+    print("Reverse geocode response:", response.text)
+
+    response.raise_for_status()
+
+    data = response.json()
+
+    if data.get("status") != "OK":
+        return {
+            "location": "Current location"
+        }
+
+    results = data.get("results", [])
+
+    if not results:
+        return {
+            "location": "Current location"
+        }
+
+    first_result = results[0]
+    exact_address = first_result.get("formatted_address")
+
+    return {
+        "location": exact_address or "Current location"
     }
