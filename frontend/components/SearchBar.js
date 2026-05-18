@@ -259,7 +259,7 @@ export default function SearchBar({ onSearch, presetSearch }) {
             type="text"
             value={locationQuery}
             className="h-14 w-full px-5 pr-36 text-base text-neutral-950 outline-none placeholder:text-neutral-400"
-            placeholder="Toronto, CN Tower, Shibuya..."
+            placeholder="Location (e.g. Union Station)..."
             onChange={handleLocationChange}
           />
 
@@ -267,7 +267,7 @@ export default function SearchBar({ onSearch, presetSearch }) {
             type="button"
             onClick={handleUseCurrentLocation}
             disabled={isLocating}
-            className={`absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-full px-3 py-1.5 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-70 sm:inline-flex ${
+            className={`absolute right-3 top-1/2 hidden -translate-y-1/2 cursor-pointer active:scale-[0.98] rounded-full px-3 py-1.5 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-70 sm:inline-flex ${
               usingCurrentLocation
                 ? "bg-rose-50 text-rose-700 hover:bg-rose-100"
                 : "bg-neutral-100 text-neutral-700 hover:bg-rose-50 hover:text-rose-700"
@@ -279,7 +279,7 @@ export default function SearchBar({ onSearch, presetSearch }) {
 
         <button
           type="submit"
-          className="h-14 bg-rose-600 px-7 text-base font-bold text-white transition hover:bg-rose-700"
+          className="cursor-pointer h-14 bg-rose-600 px-7 text-base font-bold text-white transition hover:bg-rose-700"
         >
           Find
         </button>
@@ -289,7 +289,7 @@ export default function SearchBar({ onSearch, presetSearch }) {
         <button
           type="button"
           onClick={handleOpenChange}
-          className={`inline-flex h-9 items-center justify-center gap-x-2 rounded-full border px-4 text-sm font-semibold shadow-sm transition ${
+          className={`cursor-pointer active:scale-[0.98] inline-flex h-9 items-center justify-center gap-x-2 rounded-full border px-4 text-sm font-semibold shadow-sm transition ${
             openQuery
               ? "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
               : "border-neutral-200 bg-white/95 text-neutral-800 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
@@ -301,7 +301,7 @@ export default function SearchBar({ onSearch, presetSearch }) {
         <select
           value={maxPriceQuery}
           onChange={handleMaxPriceChange}
-          className={`h-9 rounded-full border px-4 text-sm font-semibold shadow-sm outline-none transition hover:border-rose-200 hover:bg-rose-50 focus:border-rose-600 focus:ring-4 focus:ring-rose-100 ${
+          className={`cursor-pointer active:scale-[0.98] h-9 rounded-full border px-4 text-sm font-semibold shadow-sm outline-none transition hover:border-rose-200 hover:bg-rose-50 focus:border-rose-600 focus:ring-4 focus:ring-rose-100 ${
             maxPriceQuery
               ? "border-rose-200 bg-rose-50 text-rose-700"
               : "border-neutral-200 bg-white/95 text-neutral-800"
@@ -317,7 +317,7 @@ export default function SearchBar({ onSearch, presetSearch }) {
         <select
           value={maxDistanceQuery}
           onChange={handleMaxDistanceChange}
-          className={`h-9 rounded-full border px-4 text-sm font-semibold shadow-sm outline-none transition hover:border-rose-200 hover:bg-rose-50 focus:border-rose-600 focus:ring-4 focus:ring-rose-100 ${
+          className={`cursor-pointer active:scale-[0.98] h-9 rounded-full border px-4 text-sm font-semibold shadow-sm outline-none transition hover:border-rose-200 hover:bg-rose-50 focus:border-rose-600 focus:ring-4 focus:ring-rose-100 ${
             maxDistanceQuery
               ? "border-rose-200 bg-rose-50 text-rose-700"
               : "border-neutral-200 bg-white/95 text-neutral-800"
@@ -333,7 +333,7 @@ export default function SearchBar({ onSearch, presetSearch }) {
         <select
           value={minRatingQuery}
           onChange={handleMinRatingChange}
-          className={`h-9 rounded-full border px-4 text-sm font-semibold shadow-sm outline-none transition hover:border-rose-200 hover:bg-rose-50 focus:border-rose-600 focus:ring-4 focus:ring-rose-100 ${
+          className={`cursor-pointer active:scale-[0.98] h-9 rounded-full border px-4 text-sm font-semibold shadow-sm outline-none transition hover:border-rose-200 hover:bg-rose-50 focus:border-rose-600 focus:ring-4 focus:ring-rose-100 ${
             minRatingQuery
               ? "border-rose-200 bg-rose-50 text-rose-700"
               : "border-neutral-200 bg-white/95 text-neutral-800"

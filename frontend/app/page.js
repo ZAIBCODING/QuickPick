@@ -69,20 +69,33 @@ export default function Home() {
 
         <div className="relative z-10 mx-auto max-w-7xl px-6 pt-8">
           <header className="flex items-center justify-between gap-6">
-            <div className="text-4xl font-extrabold tracking-tight text-white drop-shadow">
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="cursor-pointer text-4xl font-extrabold tracking-tight text-white drop-shadow transition hover:scale-[1.02] hover:text-rose-100"
+            >
               Quick<span className="text-rose-400">Pick</span>
-            </div>
+            </button>
 
             <nav className="hidden items-center gap-8 text-sm font-bold text-white drop-shadow lg:flex">
-              <a href="#popular-searches" className="hover:text-rose-300">
+              <a
+                href="#popular-searches"
+                className="cursor-pointer active:scale-[0.98] hover:text-rose-300"
+              >
                 Popular Searches
               </a>
 
-              <a href="#vibes" className="hover:text-rose-300">
+              <a
+                href="#vibes"
+                className="cursor-pointer active:scale-[0.98] hover:text-rose-300"
+              >
                 Vibes
               </a>
 
-              <a href="#cities" className="hover:text-rose-300">
+              <a
+                href="#cities"
+                className="cursor-pointer active:scale-[0.98] hover:text-rose-300"
+              >
                 Explore Cities
               </a>
             </nav>
@@ -222,12 +235,12 @@ export default function Home() {
           </p>
 
           <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-neutral-950 sm:text-4xl">
-            Start with a food city classic.
+            Start with some classics.
           </h2>
 
           <p className="mt-4 text-base leading-7 text-neutral-600">
-            Pick a quick idea, then adjust the food, location, and filters
-            however you want.
+            Pick from some of the most popular searches, then adjust the food,
+            location, and filters however you want.
           </p>
         </div>
 
@@ -315,7 +328,7 @@ export default function Home() {
                   id: Date.now(),
                 })
               }
-              className="group overflow-hidden rounded-3xl border border-neutral-200 bg-white text-left shadow-sm transition hover:-translate-y-1 hover:border-rose-200 hover:shadow-xl"
+              className="group cursor-pointer active:scale-[0.98] overflow-hidden rounded-3xl border border-neutral-200 bg-white text-left shadow-sm transition hover:-translate-y-1 hover:border-rose-200 hover:shadow-xl"
             >
               <div className="relative h-36 overflow-hidden">
                 <div
