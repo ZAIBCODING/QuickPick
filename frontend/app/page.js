@@ -72,14 +72,16 @@ export default function Home() {
             </div>
 
             <nav className="hidden items-center gap-8 text-sm font-bold text-white drop-shadow lg:flex">
-              <a href="#results" className="hover:text-rose-300">
-                Restaurants
+              <a href="#popular-searches" className="hover:text-rose-300">
+                Popular Searches
               </a>
-              <a href="#results" className="hover:text-rose-300">
-                Top Picks
+
+              <a href="#vibes" className="hover:text-rose-300">
+                Vibes
               </a>
-              <a href="#results" className="hover:text-rose-300">
-                Near Me
+
+              <a href="#cities" className="hover:text-rose-300">
+                Explore Cities
               </a>
             </nav>
           </header>
@@ -143,6 +145,71 @@ export default function Home() {
           {restaurants.map((restaurant, index) => (
             <RestaurantCard key={index} restaurant={restaurant} />
           ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-6 py-14">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="text-sm font-bold uppercase tracking-wide text-rose-600">
+            How QuickPick Works
+          </p>
+
+          <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-neutral-950 sm:text-4xl">
+            Find a good food spot without overthinking it.
+          </h2>
+
+          <p className="mt-4 text-base leading-7 text-neutral-600">
+            QuickPick helps you search by craving, location, price, distance,
+            rating, and opening status. Then it shows a short list of useful
+            restaurant picks.
+          </p>
+        </div>
+
+        <div className="mt-10 grid gap-4 md:grid-cols-3">
+          <div className="rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm">
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-rose-50 text-xl">
+              🔎
+            </div>
+
+            <h3 className="text-lg font-bold text-neutral-950">
+              Search what you want
+            </h3>
+
+            <p className="mt-2 text-sm leading-6 text-neutral-600">
+              Enter a cuisine, craving, restaurant type, or landmark. You can
+              also use your current location.
+            </p>
+          </div>
+
+          <div className="rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm">
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-rose-50 text-xl">
+              ⚙️
+            </div>
+
+            <h3 className="text-lg font-bold text-neutral-950">
+              Pick your filters
+            </h3>
+
+            <p className="mt-2 text-sm leading-6 text-neutral-600">
+              Filter by open now, price, distance, and rating so the results
+              match what you need.
+            </p>
+          </div>
+
+          <div className="rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm">
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-rose-50 text-xl">
+              🍽️
+            </div>
+
+            <h3 className="text-lg font-bold text-neutral-950">
+              Choose from better picks
+            </h3>
+
+            <p className="mt-2 text-sm leading-6 text-neutral-600">
+              Get a clean list of nearby restaurants with ratings, distance,
+              details, directions, and hours.
+            </p>
+          </div>
         </div>
       </section>
     </main>

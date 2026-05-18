@@ -163,7 +163,6 @@ def filter_by_distance(restaurants, max_distance):
 def search_google_places(
     food: str,
     location: str,
-    vibe: str | None = None,
     open_now: bool = False,
     max_price: int | None = None,
     max_distance: int | None = None,
@@ -180,9 +179,6 @@ def search_google_places(
         origin_coordinates = resolve_location_coordinates(location)
 
     text_query_parts = []
-
-    if vibe:
-        text_query_parts.append(vibe)
 
     text_query_parts.append(food)
     text_query_parts.append("food")

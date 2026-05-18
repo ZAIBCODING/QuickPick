@@ -28,7 +28,6 @@ def search_food(search: SearchRequest):
   google_response = search_google_places(
     food=search.food,
     location=search.location,
-    vibe=search.vibe,
     open_now=search.openNow,
     max_price=search.maxPrice,
     max_distance=search.maxDistance,
