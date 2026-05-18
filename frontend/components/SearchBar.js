@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 
-export default function SearchBar({ onSearch }) {
+export default function SearchBar({ onSearch, presetSearch }) {
   const [foodQuery, setFoodQuery] = useState(""); // food
   const [locationQuery, setLocationQuery] = useState(""); // location
 
@@ -16,6 +16,111 @@ export default function SearchBar({ onSearch }) {
   const [userLongitude, setUserLongitude] = useState(null);
   const [usingCurrentLocation, setUsingCurrentLocation] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
+
+  const locationInputRef = useRef(null);
+
+  useEffect(() => {
+    if (!presetSearch) return;
+
+    async function runPresetSearch() {
+      setFoodQuery(presetSearch.food);
+
+      setUserLatitude(null);
+      setUserLongitude(null);
+      setUsingCurrentLocation(false);
+
+      if (presetSearch.location) {
+        setLocationQuery(presetSearch.location);
+
+        onSearch({
+          food: presetSearch.food,
+          location: presetSearch.location,
+          openNow: openQuery,
+          maxPrice: maxPriceQuery || null,
+          maxDistance: maxDistanceQuery || null,
+          minRating: minRatingQuery || null,
+          latitude: null,
+          longitude: null,
+        });
+
+        return;
+      }
+
+      try {
+        setIsLocating(true);
+
+        document.getElementById("search")?.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+        });
+
+        const position = await getBrowserLocation();
+
+        const latitude = position.coords.latitude;
+        const longitude = position.coords.longitude;
+
+        setUserLatitude(latitude);
+        setUserLongitude(longitude);
+        setUsingCurrentLocation(true);
+
+        const response = await fetch(
+          "http://localhost:8000/api/reverse-location",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              latitude,
+              longitude,
+            }),
+          },
+        );
+
+        const data = await response.json();
+        const readableLocation = data.location || "Current location";
+
+        setLocationQuery(readableLocation);
+
+        onSearch({
+          food: presetSearch.food,
+          location: readableLocation,
+          openNow: openQuery,
+          maxPrice: maxPriceQuery || null,
+          maxDistance: maxDistanceQuery || null,
+          minRating: minRatingQuery || null,
+          latitude,
+          longitude,
+        });
+      } catch (error) {
+        console.error("Preset location error:", error);
+
+        document.getElementById("search")?.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+        });
+
+        locationInputRef.current?.focus({
+          preventScroll: true,
+        });
+      } finally {
+        setIsLocating(false);
+      }
+    }
+
+    runPresetSearch();
+  }, [presetSearch]);
+
+  function getBrowserLocation() {
+    return new Promise((resolve, reject) => {
+      if (!navigator.geolocation) {
+        reject(new Error("Geolocation is not supported."));
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(resolve, reject);
+    });
+  }
 
   function handleFoodChange(event) {
     // updates foodQuery value
@@ -142,6 +247,7 @@ export default function SearchBar({ onSearch }) {
       >
         <input
           type="text"
+          value={foodQuery}
           className="h-14 min-w-0 flex-1 border-b border-neutral-200 px-5 text-base text-neutral-950 outline-none placeholder:text-neutral-400 md:border-b-0 md:border-r"
           placeholder="Chinese, pizza, coffee..."
           onChange={handleFoodChange}
@@ -149,6 +255,7 @@ export default function SearchBar({ onSearch }) {
 
         <div className="relative min-w-0 flex-1 border-b border-neutral-200 md:border-b-0">
           <input
+            ref={locationInputRef}
             type="text"
             value={locationQuery}
             className="h-14 w-full px-5 pr-36 text-base text-neutral-950 outline-none placeholder:text-neutral-400"

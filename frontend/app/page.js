@@ -10,6 +10,8 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const [presetSearch, setPresetSearch] = useState(null);
+
   const resultsRef = useRef(null);
 
   function scrollToResults() {
@@ -87,7 +89,7 @@ export default function Home() {
           </header>
 
           <div className="mx-auto mt-8 w-full max-w-4xl">
-            <SearchBar onSearch={handleSearch} />
+            <SearchBar onSearch={handleSearch} presetSearch={presetSearch} />
           </div>
 
           <div className="mt-24 max-w-3xl">
@@ -96,7 +98,7 @@ export default function Home() {
             </p>
 
             <h1 className="max-w-3xl text-5xl font-extrabold leading-tight tracking-tight text-white drop-shadow-lg sm:text-6xl">
-              Find food that fits your vibe.
+              Find food that fits your cravings.
             </h1>
 
             <p className="mt-5 max-w-2xl text-lg font-semibold text-white/90 drop-shadow">
@@ -210,6 +212,155 @@ export default function Home() {
               details, directions, and hours.
             </p>
           </div>
+        </div>
+      </section>
+
+      <section id="popular-searches" className="mx-auto max-w-6xl px-6 py-12">
+        <div className="max-w-2xl">
+          <p className="text-sm font-bold uppercase tracking-wide text-rose-600">
+            Suggested Searches
+          </p>
+
+          <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-neutral-950 sm:text-4xl">
+            Start with a food city classic.
+          </h2>
+
+          <p className="mt-4 text-base leading-7 text-neutral-600">
+            Pick a quick idea, then adjust the food, location, and filters
+            however you want.
+          </p>
+        </div>
+
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            {
+              label: "Pizza in New York",
+              food: "Pizza",
+              location: "New York City",
+              image: "/suggested/pizza.jpg",
+            },
+            {
+              label: "Ramen in Tokyo",
+              food: "Ramen",
+              location: "Shibuya, Tokyo",
+              image: "/suggested/ramen.jpg",
+            },
+            {
+              label: "Poutine in Montreal",
+              food: "Poutine",
+              location: "Montreal, Quebec",
+              image: "/suggested/poutine.jpg",
+            },
+            {
+              label: "Sushi in Vancouver",
+              food: "Sushi",
+              location: "Vancouver, BC",
+              image: "/suggested/sushi.jpg",
+            },
+            {
+              label: "BBQ in Austin",
+              food: "BBQ",
+              location: "Austin, Texas",
+              image: "/suggested/bbq.jpg",
+            },
+            {
+              label: "Seafood in Halifax",
+              food: "Seafood",
+              location: "Halifax, Nova Scotia",
+              image: "/suggested/seafood.jpg",
+            },
+            {
+              label: "Chinese near CN Tower",
+              food: "Chinese",
+              location: "CN Tower, Toronto",
+              image: "/suggested/chinese.jpg",
+            },
+            {
+              label: "Cheap eats",
+              food: "Cheap eats",
+              location: "",
+              image: "/suggested/cheap-eats.jpg",
+            },
+            {
+              label: "Dessert run",
+              food: "Dessert",
+              location: "",
+              image: "/suggested/dessert.jpg",
+            },
+            {
+              label: "Late night food",
+              food: "Late night food",
+              location: "",
+              image: "/suggested/late-night.jpg",
+            },
+            {
+              label: "Croissants in Paris",
+              food: "Croissants",
+              location: "Paris, France",
+              image: "/suggested/croissants.jpg",
+            },
+            {
+              label: "Pho in Hanoi",
+              food: "Pho",
+              location: "Hanoi, Vietnam",
+              image: "/suggested/pho.jpg",
+            },
+          ].map((search) => (
+            <button
+              key={search.label}
+              type="button"
+              onClick={() =>
+                setPresetSearch({
+                  ...search,
+                  id: Date.now(),
+                })
+              }
+              className="group overflow-hidden rounded-3xl border border-neutral-200 bg-white text-left shadow-sm transition hover:-translate-y-1 hover:border-rose-200 hover:shadow-xl"
+            >
+              <div className="relative h-36 overflow-hidden">
+                <div
+                  className="absolute inset-0 bg-cover bg-center transition duration-500 group-hover:scale-110"
+                  style={{
+                    backgroundImage: `url(${search.image})`,
+                  }}
+                />
+
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+
+                <div className="absolute left-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-rose-600 shadow-sm backdrop-blur">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-5 w-5"
+                    aria-hidden="true"
+                  >
+                    <path d="m21 21-4.3-4.3" />
+                    <circle cx="11" cy="11" r="7" />
+                  </svg>
+                </div>
+
+                <div className="absolute bottom-4 left-4 right-4">
+                  <p className="text-lg font-extrabold leading-tight text-white drop-shadow">
+                    {search.label}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 p-4">
+                <p className="text-sm font-medium text-neutral-600">
+                  Tap to search instantly
+                </p>
+
+                <span className="rounded-full bg-rose-50 px-3 py-1 text-xs font-bold text-rose-700 transition group-hover:bg-rose-600 group-hover:text-white">
+                  Search
+                </span>
+              </div>
+            </button>
+          ))}
         </div>
       </section>
     </main>
