@@ -478,6 +478,118 @@ export default function Home() {
           ))}
         </div>
       </section>
+      <section id="cities" className="mx-auto max-w-6xl px-6 py-12">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-2xl">
+            <p className="text-sm font-bold uppercase tracking-wide text-rose-600">
+              Explore Cities
+            </p>
+
+            <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-neutral-950 sm:text-4xl">
+              Search food in cities people love.
+            </h2>
+
+            <p className="mt-4 text-base leading-7 text-neutral-600">
+              Pick a city and QuickPick will start with nearby restaurant ideas
+              there.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            {
+              city: "Toronto",
+              location: "Toronto, Ontario",
+              image: "/cities/toronto.jpg",
+            },
+            {
+              city: "Montreal",
+              location: "Montreal, Quebec",
+              image: "/cities/montreal.jpg",
+            },
+            {
+              city: "Vancouver",
+              location: "Vancouver, BC",
+              image: "/cities/vancouver.jpg",
+            },
+            {
+              city: "New York",
+              location: "New York City",
+              image: "/cities/new-york.jpg",
+            },
+            {
+              city: "Tokyo",
+              location: "Tokyo, Japan",
+              image: "/cities/tokyo.jpg",
+            },
+            {
+              city: "London",
+              location: "London, England",
+              image: "/cities/london.jpg",
+            },
+            {
+              city: "Los Angeles",
+              location: "Los Angeles, California",
+              image: "/cities/los-angeles.jpg",
+            },
+            {
+              city: "Paris",
+              location: "Paris, France",
+              image: "/cities/paris.jpg",
+            },
+          ].map((city) => (
+            <button
+              key={city.city}
+              type="button"
+              onClick={() =>
+                setPresetSearch({
+                  label: `Restaurants in ${city.city}`,
+                  food: "Restaurants",
+                  location: city.location,
+                  id: Date.now(),
+                })
+              }
+              className="group relative h-48 cursor-pointer overflow-hidden rounded-3xl border border-neutral-200 bg-neutral-900 text-left shadow-sm transition hover:-translate-y-1 hover:border-rose-200 hover:shadow-xl active:scale-[0.99]"
+            >
+              <div
+                className="absolute inset-0 bg-cover bg-center transition duration-500 group-hover:scale-110"
+                style={{
+                  backgroundImage: `url(${city.image})`,
+                }}
+              />
+
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/10" />
+
+              <div className="absolute left-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-rose-600 shadow-sm backdrop-blur">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-5 w-5"
+                  aria-hidden="true"
+                >
+                  <path d="M12 21s7-5.1 7-11a7 7 0 1 0-14 0c0 5.9 7 11 7 11Z" />
+                  <circle cx="12" cy="10" r="2.5" />
+                </svg>
+              </div>
+
+              <div className="absolute bottom-4 left-4 right-4">
+                <p className="text-2xl font-extrabold tracking-tight text-white drop-shadow">
+                  {city.city}
+                </p>
+
+                <div className="mt-3 inline-flex rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-neutral-900 shadow-sm backdrop-blur transition group-hover:bg-rose-600 group-hover:text-white">
+                  Explore restaurants
+                </div>
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
     </main>
   );
 }
