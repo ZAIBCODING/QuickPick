@@ -267,13 +267,19 @@ export default function SearchBar({ onSearch, presetSearch }) {
             type="button"
             onClick={handleUseCurrentLocation}
             disabled={isLocating}
-            className={`absolute right-3 top-1/2 hidden -translate-y-1/2 cursor-pointer active:scale-[0.98] rounded-full px-3 py-1.5 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-70 sm:inline-flex ${
+            className={`absolute right-3 top-1/2 hidden -translate-y-1/2 cursor-pointer overflow-hidden rounded-full px-3 py-1.5 text-xs font-bold transition disabled:cursor-not-allowed sm:inline-flex ${
               usingCurrentLocation
                 ? "bg-rose-50 text-rose-700 hover:bg-rose-100"
                 : "bg-neutral-100 text-neutral-700 hover:bg-rose-50 hover:text-rose-700"
-            }`}
+            } ${isLocating ? "bg-rose-50 text-rose-700" : ""}`}
           >
-            {isLocating ? "Finding..." : "Use location"}
+            {isLocating && (
+              <span className="location-loading-bar absolute inset-y-0 left-0 w-1/2 bg-rose-200/70" />
+            )}
+
+            <span className="relative z-10">
+              {isLocating ? "Finding..." : "Use location"}
+            </span>
           </button>
         </div>
 

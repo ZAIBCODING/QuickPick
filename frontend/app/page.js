@@ -376,6 +376,108 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      <section id="vibes" className="mx-auto max-w-6xl px-6 py-12">
+        <div className="max-w-2xl">
+          <p className="text-sm font-bold uppercase tracking-wide text-rose-600">
+            Browse by Vibe
+          </p>
+
+          <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-neutral-950 sm:text-4xl">
+            Not sure what to eat? Start with the mood.
+          </h2>
+
+          <p className="mt-4 text-base leading-7 text-neutral-600">
+            Pick a vibe and QuickPick will start a search around your current
+            location.
+          </p>
+        </div>
+
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            {
+              label: "Late Night",
+              food: "Late night food",
+              icon: "🌙",
+              note: "Open-now spots for after-hours cravings.",
+            },
+            {
+              label: "Quick Bite",
+              food: "Quick bites",
+              icon: "⚡",
+              note: "Fast, simple food when you do not want to overthink.",
+            },
+            {
+              label: "Coffee Break",
+              food: "Coffee",
+              icon: "☕",
+              note: "Cafes and coffee spots nearby.",
+            },
+            {
+              label: "Dessert Run",
+              food: "Dessert",
+              icon: "🍰",
+              note: "Something sweet without scrolling forever.",
+            },
+            {
+              label: "Cozy Dinner",
+              food: "Nice dinner restaurants",
+              icon: "🍷",
+              note: "Higher-rated places for a proper meal.",
+            },
+            {
+              label: "Group Meal",
+              food: "Group friendly restaurants",
+              icon: "👥",
+              note: "Places that make sense when everyone is hungry.",
+            },
+            {
+              label: "Healthy Choice",
+              food: "Healthy food",
+              icon: "🥗",
+              note: "Cleaner options like bowls, salads, and lighter meals.",
+            },
+            {
+              label: "Cheap Eats",
+              food: "Cheap eats",
+              icon: "💸",
+              note: "Budget-friendly food that still looks worth trying.",
+            },
+          ].map((vibe) => (
+            <button
+              key={vibe.label}
+              type="button"
+              onClick={() =>
+                setPresetSearch({
+                  label: vibe.label,
+                  food: vibe.food,
+                  location: "",
+                  id: Date.now(),
+                })
+              }
+              className="group cursor-pointer rounded-3xl border border-neutral-200 bg-gradient-to-br from-white to-rose-50/50 p-5 text-left shadow-sm transition hover:-translate-y-1 hover:border-rose-200 hover:shadow-xl active:scale-[0.99]"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-2xl shadow-sm ring-1 ring-neutral-200 transition group-hover:scale-105 group-hover:ring-rose-200">
+                  {vibe.icon}
+                </div>
+
+                <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-rose-700 shadow-sm ring-1 ring-rose-100 transition group-hover:bg-rose-600 group-hover:text-white">
+                  Try it
+                </span>
+              </div>
+
+              <h3 className="mt-5 text-lg font-extrabold tracking-tight text-neutral-950">
+                {vibe.label}
+              </h3>
+
+              <p className="mt-2 text-sm leading-6 text-neutral-600">
+                {vibe.note}
+              </p>
+            </button>
+          ))}
+        </div>
+      </section>
     </main>
   );
 }
