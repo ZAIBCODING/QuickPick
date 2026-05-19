@@ -62,17 +62,55 @@ export default function Home() {
     }
   }
 
+  async function handleRandomSearch(searchData) {
+    try {
+      setLoading(true);
+      setError("");
+      setRestaurants([]);
+
+      scrollToResults();
+
+      const response = await fetch("http://localhost:8000/api/random", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(searchData),
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.log("Random search status:", response.status);
+        console.log("Random search error:", errorText);
+        throw new Error("Random search failed");
+      }
+
+      const data = await response.json();
+
+      setRestaurants([data]);
+
+      setTimeout(() => {
+        scrollToResults();
+      }, 100);
+    } catch (err) {
+      setError("Could not find a random restaurant. Try another area.");
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <main className="min-h-screen bg-neutral-50">
-      <section className="relative min-h-[600px] overflow-hidden">
+      <section className="relative min-h-[720px] overflow-hidden">
         <HeroBackground />
 
-        <div className="relative z-10 mx-auto max-w-7xl px-6 pt-8">
+        <div className="relative z-10 mx-auto flex min-h-[720px] max-w-7xl flex-col px-6 pb-16 pt-8">
           <header className="flex items-center justify-between gap-6">
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="cursor-pointer text-4xl font-extrabold tracking-tight text-white drop-shadow transition hover:scale-[1.02] hover:text-rose-100"
+              className="cursor-pointer text-3xl font-extrabold tracking-tight text-white drop-shadow transition hover:scale-[1.02] hover:text-rose-100 sm:text-4xl"
             >
               Quick<span className="text-rose-400">Pick</span>
             </button>
@@ -80,21 +118,21 @@ export default function Home() {
             <nav className="hidden items-center gap-8 text-sm font-bold text-white drop-shadow lg:flex">
               <a
                 href="#popular-searches"
-                className="cursor-pointer active:scale-[0.98] hover:text-rose-300"
+                className="cursor-pointer transition hover:text-rose-300 active:scale-[0.98]"
               >
                 Popular Searches
               </a>
 
               <a
                 href="#vibes"
-                className="cursor-pointer active:scale-[0.98] hover:text-rose-300"
+                className="cursor-pointer transition hover:text-rose-300 active:scale-[0.98]"
               >
                 Vibes
               </a>
 
               <a
                 href="#cities"
-                className="cursor-pointer active:scale-[0.98] hover:text-rose-300"
+                className="cursor-pointer transition hover:text-rose-300 active:scale-[0.98]"
               >
                 Explore Cities
               </a>
@@ -102,19 +140,23 @@ export default function Home() {
           </header>
 
           <div className="mx-auto mt-8 w-full max-w-4xl">
-            <SearchBar onSearch={handleSearch} presetSearch={presetSearch} />
+            <SearchBar
+              onSearch={handleSearch}
+              onRandomSearch={handleRandomSearch}
+              presetSearch={presetSearch}
+            />
           </div>
 
-          <div className="mt-24 max-w-3xl">
-            <p className="mb-4 text-sm font-extrabold uppercase tracking-wide text-rose-300">
+          <div className="mt-10 max-w-4xl pb-10 sm:mt-16 lg:mt-18">
+            <p className="mb-3 text-sm font-extrabold uppercase tracking-wide text-rose-300">
               Global Food Finder
             </p>
 
-            <h1 className="max-w-3xl text-5xl font-extrabold leading-tight tracking-tight text-white drop-shadow-lg sm:text-6xl">
+            <h1 className="max-w-4xl text-4xl font-extrabold leading-[1.05] tracking-tight text-white drop-shadow-lg sm:text-6xl lg:text-6xl">
               Find food that fits your cravings.
             </h1>
 
-            <p className="mt-5 max-w-2xl text-lg font-semibold text-white/90 drop-shadow">
+            <p className="mt-5 max-w-2xl text-lg font-semibold leading-8 text-white/90 drop-shadow">
               Search by cuisine, location, price, rating, and distance without
               scrolling endlessly.
             </p>
@@ -165,7 +207,10 @@ export default function Home() {
 
       <section className="mx-auto max-w-6xl px-6 py-14">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-sm font-bold uppercase tracking-wide text-rose-600">
+          <p
+            id="how-it-works"
+            className="text-sm font-bold uppercase tracking-wide text-rose-600"
+          >
             How QuickPick Works
           </p>
 
@@ -486,7 +531,7 @@ export default function Home() {
             </p>
 
             <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-neutral-950 sm:text-4xl">
-              Search food in cities people love.
+              Search for food in cities people love.
             </h2>
 
             <p className="mt-4 text-base leading-7 text-neutral-600">
@@ -590,6 +635,92 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      <footer className="border-t border-neutral-200 bg-white">
+        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="lg:col-span-2">
+            <p className="text-3xl font-extrabold tracking-tight text-neutral-950">
+              Quick<span className="text-rose-600">Pick</span>
+            </p>
+
+            <p className="mt-4 max-w-sm text-sm leading-6 text-neutral-600">
+              Find a few good food spots nearby without scrolling endlessly.
+              Search by cuisine, location, price, rating, and distance.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-bold uppercase tracking-wide text-neutral-950">
+              Explore
+            </h3>
+
+            <div className="mt-4 space-y-3 text-sm text-neutral-600">
+              <a href="#popular-searches" className="block hover:text-rose-600">
+                Popular Searches
+              </a>
+              <a href="#vibes" className="block hover:text-rose-600">
+                Browse by Vibe
+              </a>
+              <a href="#cities" className="block hover:text-rose-600">
+                Explore Cities
+              </a>
+              <a href="#how-it-works" className="block hover:text-rose-600">
+                How It Works
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-bold uppercase tracking-wide text-neutral-950">
+              For Restaurants
+            </h3>
+
+            <div className="mt-4 space-y-3 text-sm text-neutral-600">
+              <a href="#" className="block hover:text-rose-600">
+                List your restaurant
+              </a>
+              <a href="#" className="block hover:text-rose-600">
+                Advertise
+              </a>
+              <a href="#" className="block hover:text-rose-600">
+                Business inquiries
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-bold uppercase tracking-wide text-neutral-950">
+              Company
+            </h3>
+
+            <div className="mt-4 space-y-3 text-sm text-neutral-600">
+              <a href="#" className="block hover:text-rose-600">
+                About
+              </a>
+              <a href="#" className="block hover:text-rose-600">
+                Contact
+              </a>
+              <a href="#" className="block hover:text-rose-600">
+                Privacy Policy
+              </a>
+              <a href="#" className="block hover:text-rose-600">
+                Terms of Service
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div className="border-t border-neutral-200">
+          <div className="mx-auto flex max-w-6xl flex-col gap-3 px-6 py-5 text-sm text-neutral-500 sm:flex-row sm:items-center sm:justify-between">
+            <p>© 2026 QuickPick. All rights reserved.</p>
+
+            <p>
+              Built for food discovery. Restaurant data may come from
+              third-party providers.
+            </p>
+          </div>
+        </div>
+      </footer>
     </main>
   );
 }

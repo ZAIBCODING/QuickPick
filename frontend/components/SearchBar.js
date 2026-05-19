@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 
-export default function SearchBar({ onSearch, presetSearch }) {
+export default function SearchBar({ onSearch, onRandomSearch, presetSearch }) {
   const [foodQuery, setFoodQuery] = useState(""); // food
   const [locationQuery, setLocationQuery] = useState(""); // location
 
@@ -18,6 +18,8 @@ export default function SearchBar({ onSearch, presetSearch }) {
   const [isLocating, setIsLocating] = useState(false);
 
   const locationInputRef = useRef(null);
+
+  const [isRandomPicking, setIsRandomPicking] = useState(false);
 
   useEffect(() => {
     if (!presetSearch) return;
@@ -239,27 +241,104 @@ export default function SearchBar({ onSearch, presetSearch }) {
     );
   }
 
+  async function handleSurpriseMe() {
+    try {
+      setIsRandomPicking(true);
+
+      let finalLocation = locationQuery.trim();
+      let finalLatitude = userLatitude;
+      let finalLongitude = userLongitude;
+
+      if (!finalLocation && (!finalLatitude || !finalLongitude)) {
+        setIsLocating(true);
+
+        const position = await getBrowserLocation();
+
+        finalLatitude = position.coords.latitude;
+        finalLongitude = position.coords.longitude;
+
+        setUserLatitude(finalLatitude);
+        setUserLongitude(finalLongitude);
+        setUsingCurrentLocation(true);
+
+        const response = await fetch(
+          "http://localhost:8000/api/reverse-location",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              latitude: finalLatitude,
+              longitude: finalLongitude,
+            }),
+          },
+        );
+
+        const data = await response.json();
+
+        finalLocation = data.location || "Current location";
+        setLocationQuery(finalLocation);
+      }
+
+      await onRandomSearch({
+        food: foodQuery.trim() || "restaurant",
+        location: finalLocation,
+        openNow: openQuery,
+        maxPrice: maxPriceQuery || null,
+        maxDistance: maxDistanceQuery || null,
+        minRating: minRatingQuery || 4.2,
+        latitude: finalLatitude,
+        longitude: finalLongitude,
+      });
+    } catch (err) {
+      console.error("Surprise search error:", err);
+
+      document.getElementById("search")?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+
+      locationInputRef.current?.focus({
+        preventScroll: true,
+      });
+    } finally {
+      setIsRandomPicking(false);
+      setIsLocating(false);
+    }
+  }
+
   return (
     <section id="search" className="w-full">
       <form
         onSubmit={handleSubmit}
-        className="flex flex-col overflow-hidden rounded-xl bg-white shadow-2xl md:flex-row"
+        className="rounded-3xl bg-white p-3 shadow-2xl md:flex md:overflow-hidden md:rounded-xl md:p-0"
       >
-        <input
-          type="text"
-          value={foodQuery}
-          className="h-14 min-w-0 flex-1 border-b border-neutral-200 px-5 text-base text-neutral-950 outline-none placeholder:text-neutral-400 md:border-b-0 md:border-r"
-          placeholder="Chinese, pizza, coffee..."
-          onChange={handleFoodChange}
-        />
+        <div className="md:flex-1 md:border-r md:border-neutral-200">
+          <label className="mb-1 block px-1 text-xs font-bold uppercase tracking-wide text-neutral-500 md:sr-only">
+            Food
+          </label>
 
-        <div className="relative min-w-0 flex-1 border-b border-neutral-200 md:border-b-0">
+          <input
+            type="text"
+            value={foodQuery}
+            className="h-12 w-full rounded-2xl bg-neutral-50 px-4 text-base text-neutral-950 outline-none placeholder:text-neutral-400 focus:bg-white focus:ring-2 focus:ring-rose-200 md:h-14 md:rounded-none md:bg-white md:px-5 md:focus:ring-0"
+            placeholder="Chinese, pizza, coffee..."
+            onChange={handleFoodChange}
+          />
+        </div>
+
+        <div className="relative mt-3 md:mt-0 md:flex-1 md:border-r md:border-neutral-200">
+          <label className="mb-1 block px-1 text-xs font-bold uppercase tracking-wide text-neutral-500 md:sr-only">
+            Location
+          </label>
+
           <input
             ref={locationInputRef}
             type="text"
             value={locationQuery}
-            className="h-14 w-full px-5 pr-36 text-base text-neutral-950 outline-none placeholder:text-neutral-400"
-            placeholder="Location (e.g. Union Station)..."
+            className="h-12 w-full rounded-2xl bg-neutral-50 px-4 text-base text-neutral-950 outline-none placeholder:text-neutral-400 focus:bg-white focus:ring-2 focus:ring-rose-200 sm:pr-36 md:h-14 md:rounded-none md:bg-white md:px-5 md:focus:ring-0"
+            placeholder="Location, landmark, or address..."
             onChange={handleLocationChange}
           />
 
@@ -267,7 +346,7 @@ export default function SearchBar({ onSearch, presetSearch }) {
             type="button"
             onClick={handleUseCurrentLocation}
             disabled={isLocating}
-            className={`absolute right-3 top-1/2 hidden -translate-y-1/2 cursor-pointer overflow-hidden rounded-full px-3 py-1.5 text-xs font-bold transition disabled:cursor-not-allowed sm:inline-flex ${
+            className={`relative mt-2 inline-flex h-9 w-full cursor-pointer items-center justify-center overflow-hidden rounded-full px-3 text-xs font-bold transition disabled:cursor-not-allowed sm:absolute sm:right-3 sm:top-[34px] sm:mt-0 sm:w-auto md:top-1/2 md:-translate-y-1/2 ${
               usingCurrentLocation
                 ? "bg-rose-50 text-rose-700 hover:bg-rose-100"
                 : "bg-neutral-100 text-neutral-700 hover:bg-rose-50 hover:text-rose-700"
@@ -285,71 +364,97 @@ export default function SearchBar({ onSearch, presetSearch }) {
 
         <button
           type="submit"
-          className="cursor-pointer h-14 bg-rose-600 px-7 text-base font-bold text-white transition hover:bg-rose-700"
+          className="mt-3 h-14 w-full cursor-pointer rounded-2xl bg-rose-600 px-7 text-base font-bold text-white transition hover:bg-rose-700 hover:shadow-lg active:scale-[0.98] md:mt-0 md:h-auto md:w-auto md:rounded-none md:px-8"
         >
           Find
         </button>
       </form>
 
-      <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+      <div className="mt-4 grid gap-3 lg:grid-cols-[280px_1fr]">
         <button
           type="button"
-          onClick={handleOpenChange}
-          className={`cursor-pointer active:scale-[0.98] inline-flex h-9 items-center justify-center gap-x-2 rounded-full border px-4 text-sm font-semibold shadow-sm transition ${
-            openQuery
-              ? "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
-              : "border-neutral-200 bg-white/95 text-neutral-800 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
-          }`}
+          onClick={handleSurpriseMe}
+          disabled={isRandomPicking}
+          className="group relative cursor-pointer overflow-hidden rounded-2xl border border-rose-300 bg-rose-600 p-3 text-left text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-rose-700 hover:shadow-xl active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70 sm:p-4"
         >
-          Open Now
+          <div className="absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-black/10" />
+
+          <div className="relative z-10 flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/20 text-lg shadow-sm backdrop-blur sm:h-11 sm:w-11 sm:text-xl">
+              🎲
+            </div>
+
+            <div>
+              <p className="text-sm font-extrabold sm:text-base">
+                {isRandomPicking ? "Picking..." : "Random Pick"}
+              </p>
+              <p className="mt-0.5 text-xs font-medium text-white/85">
+                Let QuickPick choose one solid spot.
+              </p>
+            </div>
+          </div>
         </button>
 
-        <select
-          value={maxPriceQuery}
-          onChange={handleMaxPriceChange}
-          className={`cursor-pointer active:scale-[0.98] h-9 rounded-full border px-4 text-sm font-semibold shadow-sm outline-none transition hover:border-rose-200 hover:bg-rose-50 focus:border-rose-600 focus:ring-4 focus:ring-rose-100 ${
-            maxPriceQuery
-              ? "border-rose-200 bg-rose-50 text-rose-700"
-              : "border-neutral-200 bg-white/95 text-neutral-800"
-          }`}
-        >
-          <option value="">Any price</option>
-          <option value="1">$</option>
-          <option value="2">$$</option>
-          <option value="3">$$$</option>
-          <option value="4">$$$$</option>
-        </select>
+        <div className="grid grid-cols-2 gap-2 rounded-2xl bg-black/20 p-3 backdrop-blur-sm sm:flex sm:flex-wrap sm:items-center sm:justify-center lg:justify-start">
+          <button
+            type="button"
+            onClick={handleOpenChange}
+            className={`inline-flex h-10 w-full cursor-pointer items-center justify-center gap-x-2 rounded-full border px-3 text-sm font-semibold shadow-sm transition sm:w-auto ${
+              openQuery
+                ? "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
+                : "border-neutral-200 bg-white/95 text-neutral-800 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+            }`}
+          >
+            Open Now
+          </button>
 
-        <select
-          value={maxDistanceQuery}
-          onChange={handleMaxDistanceChange}
-          className={`cursor-pointer active:scale-[0.98] h-9 rounded-full border px-4 text-sm font-semibold shadow-sm outline-none transition hover:border-rose-200 hover:bg-rose-50 focus:border-rose-600 focus:ring-4 focus:ring-rose-100 ${
-            maxDistanceQuery
-              ? "border-rose-200 bg-rose-50 text-rose-700"
-              : "border-neutral-200 bg-white/95 text-neutral-800"
-          }`}
-        >
-          <option value="">Any distance</option>
-          <option value="500">Within 500m</option>
-          <option value="1000">Within 1 km</option>
-          <option value="2000">Within 2 km</option>
-          <option value="5000">Within 5 km</option>
-        </select>
+          <select
+            value={maxPriceQuery}
+            onChange={handleMaxPriceChange}
+            className={`h-10 w-full cursor-pointer rounded-full border px-3 text-sm font-semibold shadow-sm outline-none transition hover:border-rose-200 hover:bg-rose-50 focus:border-rose-600 focus:ring-4 focus:ring-rose-100 sm:w-auto ${
+              maxPriceQuery
+                ? "border-rose-200 bg-rose-50 text-rose-700"
+                : "border-neutral-200 bg-white/95 text-neutral-800"
+            }`}
+          >
+            <option value="">Any price</option>
+            <option value="1">$</option>
+            <option value="2">$$</option>
+            <option value="3">$$$</option>
+            <option value="4">$$$$</option>
+          </select>
 
-        <select
-          value={minRatingQuery}
-          onChange={handleMinRatingChange}
-          className={`cursor-pointer active:scale-[0.98] h-9 rounded-full border px-4 text-sm font-semibold shadow-sm outline-none transition hover:border-rose-200 hover:bg-rose-50 focus:border-rose-600 focus:ring-4 focus:ring-rose-100 ${
-            minRatingQuery
-              ? "border-rose-200 bg-rose-50 text-rose-700"
-              : "border-neutral-200 bg-white/95 text-neutral-800"
-          }`}
-        >
-          <option value="">Any rating</option>
-          <option value="3.5">3.5+ stars</option>
-          <option value="4.0">4.0+ stars</option>
-          <option value="4.5">4.5+ stars</option>
-        </select>
+          <select
+            value={maxDistanceQuery}
+            onChange={handleMaxDistanceChange}
+            className={`h-10 w-full cursor-pointer rounded-full border px-3 text-sm font-semibold shadow-sm outline-none transition hover:border-rose-200 hover:bg-rose-50 focus:border-rose-600 focus:ring-4 focus:ring-rose-100 sm:w-auto ${
+              maxDistanceQuery
+                ? "border-rose-200 bg-rose-50 text-rose-700"
+                : "border-neutral-200 bg-white/95 text-neutral-800"
+            }`}
+          >
+            <option value="">Any distance</option>
+            <option value="500">Within 500m</option>
+            <option value="1000">Within 1 km</option>
+            <option value="2000">Within 2 km</option>
+            <option value="5000">Within 5 km</option>
+          </select>
+
+          <select
+            value={minRatingQuery}
+            onChange={handleMinRatingChange}
+            className={`h-10 w-full cursor-pointer rounded-full border px-3 text-sm font-semibold shadow-sm outline-none transition hover:border-rose-200 hover:bg-rose-50 focus:border-rose-600 focus:ring-4 focus:ring-rose-100 sm:w-auto ${
+              minRatingQuery
+                ? "border-rose-200 bg-rose-50 text-rose-700"
+                : "border-neutral-200 bg-white/95 text-neutral-800"
+            }`}
+          >
+            <option value="">Any rating</option>
+            <option value="3.5">3.5+ stars</option>
+            <option value="4.0">4.0+ stars</option>
+            <option value="4.5">4.5+ stars</option>
+          </select>
+        </div>
       </div>
     </section>
   );

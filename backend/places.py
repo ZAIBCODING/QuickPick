@@ -1,5 +1,6 @@
 import os
 import httpx
+import random
 from dotenv import load_dotenv
 from math import radians, sin, cos, sqrt, atan2
 
@@ -370,3 +371,43 @@ def get_readable_location(latitude, longitude):
     return {
         "location": exact_address or "Current location"
     }
+
+def get_random_restaurant(
+    food: str | None = None,
+    location: str = "",
+    open_now: bool = False,
+    max_price: str | None = None,
+    max_distance: int | None = None,
+    min_rating: float | None = None,
+    latitude: float | None = None,
+    longitude: float | None = None,
+):
+    search_food = food.strip() if food else "restaurant"
+    minimum_rating = float(min_rating) if min_rating else 4.2
+
+    restaurants = search_google_places(
+        food=search_food,
+        location=location,
+        open_now=open_now,
+        max_price=max_price,
+        max_distance=max_distance,
+        min_rating=minimum_rating,
+        latitude=latitude,
+        longitude=longitude,
+    )
+
+    good_restaurants = []
+
+    for restaurant in restaurants:
+        rating = restaurant.get("rating")
+
+        if isinstance(rating, (int, float)) and rating >= minimum_rating:
+            good_restaurants.append(restaurant)
+
+    if good_restaurants:
+        return random.choice(good_restaurants)
+
+    if restaurants:
+        return random.choice(restaurants)
+
+    return None

@@ -1,7 +1,7 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from schemas import SearchRequest, ReverseLocationRequest
-from places import search_google_places, get_place_details, get_readable_location
+from schemas import SearchRequest, ReverseLocationRequest, RandomRestaurantRequest
+from places import search_google_places, get_place_details, get_readable_location, get_random_restaurant
 
 app = FastAPI()
 
@@ -46,3 +46,21 @@ def get_place_details_route(place_id: str):
 @app.post("/api/reverse-location")
 def reverse_location(location: ReverseLocationRequest):
     return get_readable_location(location.latitude, location.longitude)
+
+@app.post("/api/random")
+def random_restaurant(search: RandomRestaurantRequest):
+    restaurant = get_random_restaurant(
+        food=search.food,
+        location=search.location,
+        open_now=search.openNow,
+        max_price=search.maxPrice,
+        max_distance=search.maxDistance,
+        min_rating=search.minRating,
+        latitude=search.latitude,
+        longitude=search.longitude,
+    )
+
+    if not restaurant:
+        raise HTTPException(status_code=404, detail="No restaurant found")
+
+    return restaurant

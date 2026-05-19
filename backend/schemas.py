@@ -13,3 +13,13 @@ class SearchRequest(BaseModel):
 class ReverseLocationRequest(BaseModel):
     latitude: float
     longitude: float
+
+class RandomRestaurantRequest(BaseModel):
+    food: str | None = None
+    location: str = ""
+    openNow: bool = False
+    maxPrice: str | None = None
+    maxDistance: int | None = None
+    minRating: float | None = None
+    latitude: float | None = None
+    longitude: float | None = None
