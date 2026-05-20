@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
+import Link from "next/link";
 import SearchBar from "@/components/SearchBar";
 import RestaurantCard from "@/components/RestaurantCard";
 import HeroBackground from "@/components/HeroBackground";
@@ -13,6 +14,26 @@ export default function Home() {
   const [presetSearch, setPresetSearch] = useState(null);
 
   const resultsRef = useRef(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+
+    const food = params.get("food");
+    const location = params.get("location");
+
+    if (!food && !location) {
+      return;
+    }
+
+    setPresetSearch({
+      label: "Custom search",
+      food: food || "Restaurants",
+      location: location || "",
+      id: Date.now(),
+    });
+
+    window.history.replaceState(null, "", window.location.pathname);
+  }, []);
 
   function scrollToResults() {
     setTimeout(() => {
@@ -295,130 +316,163 @@ export default function Home() {
               label: "Pizza in New York",
               food: "Pizza",
               location: "New York City",
-              image: "/suggested/pizza.jpg",
+              image: "/suggested/pizza.webp",
+              guideSlug: "pizza-in-new-york-city",
             },
             {
               label: "Ramen in Tokyo",
               food: "Ramen",
               location: "Shibuya, Tokyo",
-              image: "/suggested/ramen.jpg",
+              image: "/suggested/ramen.webp",
+              guideSlug: "ramen-in-tokyo",
             },
             {
               label: "Poutine in Montreal",
               food: "Poutine",
               location: "Montreal, Quebec",
-              image: "/suggested/poutine.jpg",
+              image: "/suggested/poutine.webp",
+              guideSlug: "poutine-in-montreal",
             },
             {
               label: "Sushi in Vancouver",
               food: "Sushi",
               location: "Vancouver, BC",
-              image: "/suggested/sushi.jpg",
+              image: "/suggested/sushi.webp",
+              guideSlug: "sushi-in-vancouver",
             },
             {
               label: "BBQ in Austin",
               food: "BBQ",
               location: "Austin, Texas",
-              image: "/suggested/bbq.jpg",
+              image: "/suggested/bbq.webp",
+              guideSlug: "bbq-in-austin",
             },
             {
               label: "Seafood in Halifax",
               food: "Seafood",
               location: "Halifax, Nova Scotia",
-              image: "/suggested/seafood.jpg",
+              image: "/suggested/seafood.webp",
+              guideSlug: "seafood-in-halifax",
             },
             {
               label: "Chinese near CN Tower",
               food: "Chinese",
               location: "CN Tower, Toronto",
-              image: "/suggested/chinese.jpg",
-            },
-            {
-              label: "Cheap eats",
-              food: "Cheap eats",
-              location: "",
-              image: "/suggested/cheap-eats.jpg",
-            },
-            {
-              label: "Dessert run",
-              food: "Dessert",
-              location: "",
-              image: "/suggested/dessert.jpg",
-            },
-            {
-              label: "Late night food",
-              food: "Late night food",
-              location: "",
-              image: "/suggested/late-night.jpg",
+              image: "/suggested/chinese.webp",
+              guideSlug: "chinese-near-cn-tower",
             },
             {
               label: "Croissants in Paris",
               food: "Croissants",
               location: "Paris, France",
-              image: "/suggested/croissants.jpg",
+              image: "/suggested/croissants.webp",
+              guideSlug: "croissants-in-paris",
             },
             {
               label: "Pho in Hanoi",
               food: "Pho",
               location: "Hanoi, Vietnam",
-              image: "/suggested/pho.jpg",
+              image: "/suggested/pho.webp",
+              guideSlug: "pho-in-hanoi",
             },
-          ].map((search) => (
-            <button
-              key={search.label}
-              type="button"
-              onClick={() =>
-                setPresetSearch({
-                  ...search,
-                  id: Date.now(),
-                })
-              }
-              className="group cursor-pointer active:scale-[0.98] overflow-hidden rounded-3xl border border-neutral-200 bg-white text-left shadow-sm transition hover:-translate-y-1 hover:border-rose-200 hover:shadow-xl"
-            >
-              <div className="relative h-36 overflow-hidden">
-                <div
-                  className="absolute inset-0 bg-cover bg-center transition duration-500 group-hover:scale-110"
-                  style={{
-                    backgroundImage: `url(${search.image})`,
-                  }}
-                />
+            {
+              label: "Cheap eats",
+              food: "Cheap eats",
+              location: "",
+              image: "/suggested/cheap-eats.webp",
+            },
+            {
+              label: "Dessert run",
+              food: "Dessert",
+              location: "",
+              image: "/suggested/dessert.webp",
+            },
+            {
+              label: "Late night food",
+              food: "Late night food",
+              location: "",
+              image: "/suggested/late-night.webp",
+            },
+          ].map((search) => {
+            const cardContent = (
+              <>
+                <div className="relative h-36 overflow-hidden">
+                  <div
+                    className="absolute inset-0 bg-cover bg-center transition duration-500 group-hover:scale-110"
+                    style={{
+                      backgroundImage: `url(${search.image})`,
+                    }}
+                  />
 
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
 
-                <div className="absolute left-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-rose-600 shadow-sm backdrop-blur">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="h-5 w-5"
-                    aria-hidden="true"
-                  >
-                    <path d="m21 21-4.3-4.3" />
-                    <circle cx="11" cy="11" r="7" />
-                  </svg>
+                  <div className="absolute left-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-rose-600 shadow-sm backdrop-blur">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-5 w-5"
+                      aria-hidden="true"
+                    >
+                      <path d="m21 21-4.3-4.3" />
+                      <circle cx="11" cy="11" r="7" />
+                    </svg>
+                  </div>
+
+                  <div className="absolute bottom-4 left-4 right-4">
+                    <p className="text-lg font-extrabold leading-tight text-white drop-shadow">
+                      {search.label}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="absolute bottom-4 left-4 right-4">
-                  <p className="text-lg font-extrabold leading-tight text-white drop-shadow">
-                    {search.label}
+                <div className="flex items-center justify-between gap-3 p-4">
+                  <p className="text-sm font-medium text-neutral-600">
+                    {search.guideSlug
+                      ? "Open guide page"
+                      : "Tap to search instantly"}
                   </p>
+
+                  <span className="rounded-full bg-rose-50 px-3 py-1 text-xs font-bold text-rose-700 transition group-hover:bg-rose-600 group-hover:text-white">
+                    {search.guideSlug ? "Guide" : "Search"}
+                  </span>
                 </div>
-              </div>
+              </>
+            );
 
-              <div className="flex items-center justify-between gap-3 p-4">
-                <p className="text-sm font-medium text-neutral-600">
-                  Tap to search instantly
-                </p>
+            if (search.guideSlug) {
+              return (
+                <Link
+                  key={search.label}
+                  href={`/guides/${search.guideSlug}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group cursor-pointer overflow-hidden rounded-3xl border border-neutral-200 bg-white text-left shadow-sm transition hover:-translate-y-1 hover:border-rose-200 hover:shadow-xl active:scale-[0.99]"
+                >
+                  {cardContent}
+                </Link>
+              );
+            }
 
-                <span className="rounded-full bg-rose-50 px-3 py-1 text-xs font-bold text-rose-700 transition group-hover:bg-rose-600 group-hover:text-white">
-                  Search
-                </span>
-              </div>
-            </button>
-          ))}
+            return (
+              <button
+                key={search.label}
+                type="button"
+                onClick={() =>
+                  setPresetSearch({
+                    ...search,
+                    id: Date.now(),
+                  })
+                }
+                className="group cursor-pointer overflow-hidden rounded-3xl border border-neutral-200 bg-white text-left shadow-sm transition hover:-translate-y-1 hover:border-rose-200 hover:shadow-xl active:scale-[0.99]"
+              >
+                {cardContent}
+              </button>
+            );
+          })}
         </div>
       </section>
 
@@ -546,42 +600,42 @@ export default function Home() {
             {
               city: "Toronto",
               location: "Toronto, Ontario",
-              image: "/cities/toronto.jpg",
+              image: "/cities/toronto.webp",
             },
             {
               city: "Montreal",
               location: "Montreal, Quebec",
-              image: "/cities/montreal.jpg",
+              image: "/cities/montreal.webp",
             },
             {
               city: "Vancouver",
               location: "Vancouver, BC",
-              image: "/cities/vancouver.jpg",
+              image: "/cities/vancouver.webp",
             },
             {
               city: "New York",
               location: "New York City",
-              image: "/cities/new-york.jpg",
+              image: "/cities/new-york.webp",
             },
             {
               city: "Tokyo",
               location: "Tokyo, Japan",
-              image: "/cities/tokyo.jpg",
+              image: "/cities/tokyo.webp",
             },
             {
               city: "London",
               location: "London, England",
-              image: "/cities/london.jpg",
+              image: "/cities/london.webp",
             },
             {
               city: "Los Angeles",
               location: "Los Angeles, California",
-              image: "/cities/los-angeles.jpg",
+              image: "/cities/los-angeles.webp",
             },
             {
               city: "Paris",
               location: "Paris, France",
-              image: "/cities/paris.jpg",
+              image: "/cities/paris.webp",
             },
           ].map((city) => (
             <button
@@ -694,16 +748,16 @@ export default function Home() {
             </h3>
 
             <div className="mt-4 space-y-3 text-sm text-neutral-600">
-              <a href="#" className="block hover:text-rose-600">
+              <Link href="/about" className="block hover:text-rose-600">
                 About
-              </a>
+              </Link>
               <a href="#" className="block hover:text-rose-600">
                 Contact
               </a>
-              <a href="#" className="block hover:text-rose-600">
+              <a href="/privacy" className="block hover:text-rose-600">
                 Privacy Policy
               </a>
-              <a href="#" className="block hover:text-rose-600">
+              <a href="/terms" className="block hover:text-rose-600">
                 Terms of Service
               </a>
             </div>

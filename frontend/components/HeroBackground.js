@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-const heroImages = ["/hero/food-1.jpg", "/hero/food-2.jpg", "/hero/food-3.jpg"];
+const heroImages = ["/hero/food-1.webp", "/hero/food-2.webp", "/hero/food-3.webp"];
 
 export default function HeroBackground() {
   const [currentImage, setCurrentImage] = useState(0);
