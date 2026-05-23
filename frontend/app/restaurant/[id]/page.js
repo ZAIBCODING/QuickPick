@@ -1,5 +1,25 @@
 import Link from "next/link";
 
+export const metadata = {
+  title: "Restaurant Details",
+  description:
+    "View restaurant details on QuickPick, including rating, address, hours, website, directions, and useful food search information.",
+
+  openGraph: {
+    title: "Restaurant Details | QuickPick",
+    description:
+      "View restaurant details on QuickPick, including rating, address, hours, website, directions, and useful food search information.",
+    type: "website",
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: "Restaurant Details | QuickPick",
+    description:
+      "View restaurant details on QuickPick, including rating, address, hours, website, directions, and useful food search information.",
+  },
+};
+
 export default async function Details({ params }) {
   const { id } = await params;
   const placeId = decodeURIComponent(id);
@@ -239,6 +259,97 @@ export default async function Details({ params }) {
           </aside>
         </div>
       </section>
+      <footer className="border-t border-neutral-200 bg-white">
+        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="lg:col-span-2">
+            <Link
+              href="/"
+              className="text-3xl font-extrabold tracking-tight text-neutral-950"
+            >
+              Quick<span className="text-rose-600">Pick</span>
+            </Link>
+
+            <p className="mt-4 max-w-sm text-sm leading-6 text-neutral-600">
+              Find a few good food spots nearby without scrolling endlessly.
+              Search by cuisine, location, price, rating, and distance.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-bold uppercase tracking-wide text-neutral-950">
+              Explore
+            </h3>
+
+            <div className="mt-4 space-y-3 text-sm text-neutral-600">
+              <Link
+                href="/#popular-searches"
+                className="block hover:text-rose-600"
+              >
+                Popular Searches
+              </Link>
+              <Link href="/#vibes" className="block hover:text-rose-600">
+                Browse by Vibe
+              </Link>
+              <Link href="/#cities" className="block hover:text-rose-600">
+                Explore Cities
+              </Link>
+              <Link href="/#how-it-works" className="block hover:text-rose-600">
+                How It Works
+              </Link>
+            </div>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-bold uppercase tracking-wide text-neutral-950">
+              For Restaurants
+            </h3>
+
+            <div className="mt-4 space-y-3 text-sm text-neutral-600">
+              <Link href="/business" className="block hover:text-rose-600">
+                List your restaurant
+              </Link>
+              <Link href="/business" className="block hover:text-rose-600">
+                Advertise
+              </Link>
+              <Link href="/business" className="block hover:text-rose-600">
+                Business inquiries
+              </Link>
+            </div>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-bold uppercase tracking-wide text-neutral-950">
+              Company
+            </h3>
+
+            <div className="mt-4 space-y-3 text-sm text-neutral-600">
+              <Link href="/about" className="block hover:text-rose-600">
+                About
+              </Link>
+              <Link href="/contact" className="block hover:text-rose-600">
+                Contact
+              </Link>
+              <Link href="/privacy" className="block hover:text-rose-600">
+                Privacy Policy
+              </Link>
+              <Link href="/terms" className="block hover:text-rose-600">
+                Terms of Service
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        <div className="border-t border-neutral-200">
+          <div className="mx-auto flex max-w-6xl flex-col gap-3 px-6 py-5 text-sm text-neutral-500 sm:flex-row sm:items-center sm:justify-between">
+            <p>© 2026 QuickPick. All rights reserved.</p>
+
+            <p>
+              Built for food discovery. Restaurant data may come from
+              third-party providers.
+            </p>
+          </div>
+        </div>
+      </footer>
     </main>
   );
 }

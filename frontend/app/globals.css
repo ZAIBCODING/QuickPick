@@ -37,3 +37,13 @@ body {
 .location-loading-bar {
   animation: location-loading 1.2s ease-in-out infinite;
 }
+
+@keyframes guide-search-loading {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(220%);
+  }
+}

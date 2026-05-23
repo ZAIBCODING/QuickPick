@@ -1,9 +1,24 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Terms of Service | QuickPick",
+  title: "Terms of Service",
   description:
-    "Read the QuickPick terms of service for using the restaurant search and guide platform.",
+    "Read the QuickPick terms of service for using the restaurant search, guide pages, and food discovery features.",
+
+  openGraph: {
+    title: "Terms of Service | QuickPick",
+    description:
+      "Read the QuickPick terms of service for using the restaurant search, guide pages, and food discovery features.",
+    url: "/terms",
+    type: "website",
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: "Terms of Service | QuickPick",
+    description:
+      "Read the QuickPick terms of service for using the restaurant search, guide pages, and food discovery features.",
+  },
 };
 
 export default function TermsPage() {
@@ -212,9 +227,12 @@ export default function TermsPage() {
       <footer className="border-t border-neutral-200 bg-white">
         <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 sm:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-2">
-            <p className="text-3xl font-extrabold tracking-tight text-neutral-950">
+            <Link
+              href="/"
+              className="text-3xl font-extrabold tracking-tight text-neutral-950"
+            >
               Quick<span className="text-rose-600">Pick</span>
-            </p>
+            </Link>
 
             <p className="mt-4 max-w-sm text-sm leading-6 text-neutral-600">
               Find a few good food spots nearby without scrolling endlessly.
@@ -228,18 +246,21 @@ export default function TermsPage() {
             </h3>
 
             <div className="mt-4 space-y-3 text-sm text-neutral-600">
-              <a href="#popular-searches" className="block hover:text-rose-600">
+              <Link
+                href="/#popular-searches"
+                className="block hover:text-rose-600"
+              >
                 Popular Searches
-              </a>
-              <a href="#vibes" className="block hover:text-rose-600">
+              </Link>
+              <Link href="/#vibes" className="block hover:text-rose-600">
                 Browse by Vibe
-              </a>
-              <a href="#cities" className="block hover:text-rose-600">
+              </Link>
+              <Link href="/#cities" className="block hover:text-rose-600">
                 Explore Cities
-              </a>
-              <a href="#how-it-works" className="block hover:text-rose-600">
+              </Link>
+              <Link href="/#how-it-works" className="block hover:text-rose-600">
                 How It Works
-              </a>
+              </Link>
             </div>
           </div>
 
@@ -249,15 +270,15 @@ export default function TermsPage() {
             </h3>
 
             <div className="mt-4 space-y-3 text-sm text-neutral-600">
-              <a href="#" className="block hover:text-rose-600">
+              <Link href="/business" className="block hover:text-rose-600">
                 List your restaurant
-              </a>
-              <a href="#" className="block hover:text-rose-600">
+              </Link>
+              <Link href="/business" className="block hover:text-rose-600">
                 Advertise
-              </a>
-              <a href="#" className="block hover:text-rose-600">
+              </Link>
+              <Link href="/business" className="block hover:text-rose-600">
                 Business inquiries
-              </a>
+              </Link>
             </div>
           </div>
 
@@ -270,15 +291,15 @@ export default function TermsPage() {
               <Link href="/about" className="block hover:text-rose-600">
                 About
               </Link>
-              <a href="#" className="block hover:text-rose-600">
+              <Link href="/contact" className="block hover:text-rose-600">
                 Contact
-              </a>
-              <a href="/privacy" className="block hover:text-rose-600">
+              </Link>
+              <Link href="/privacy" className="block hover:text-rose-600">
                 Privacy Policy
-              </a>
-              <a href="/terms" className="block hover:text-rose-600">
+              </Link>
+              <Link href="/terms" className="block hover:text-rose-600">
                 Terms of Service
-              </a>
+              </Link>
             </div>
           </div>
         </div>

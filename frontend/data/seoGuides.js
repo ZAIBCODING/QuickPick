@@ -184,22 +184,92 @@ export const seoGuides = [
     location: "Halifax, Nova Scotia",
     image: "/suggested/seafood.webp",
   },
-];
-
-heroImage: ("/guides/pizza-new-york-hero.webp",
   {
-    slug: "pizza-in-new-york-city",
-    title: "Pizza in New York City",
-    metaTitle: "Pizza in New York City | QuickPick",
+    slug: "chinese-near-cn-tower",
+    title: "Chinese Near CN Tower",
+    metaTitle: "Chinese Near CN Tower | QuickPick",
     description:
-      "Find pizza spots around New York City with ratings, distance, directions, and restaurant details.",
-    food: "Pizza",
-    location: "New York City",
-    image: "/suggested/pizza.webp",
-    heroImage: "/guides/pizza-new-york-hero.webp",
+      "Find Chinese restaurants near CN Tower in Toronto with ratings, distance, directions, and restaurant details.",
+    food: "Chinese",
+    location: "CN Tower, Toronto",
+    image: "/suggested/chinese.webp",
 
     intro:
-      "New York City is one of the most iconic pizza cities in the world. This guide helps you quickly compare pizza spots around the city without scrolling through endless results.",
+      "If you are around CN Tower, this guide helps you quickly compare nearby Chinese restaurants without scrolling through endless results.",
 
-    // rest of your fields...
-  });
+    areas: ["CN Tower", "Entertainment District", "Union Station", "King West"],
+
+    bestFor: [
+      "Chinese food",
+      "Downtown Toronto",
+      "Nearby meals",
+      "Tourist area",
+    ],
+
+    searchNote:
+      "Around major landmarks, distance matters a lot. Check ratings and walking distance before choosing.",
+  },
+  {
+    slug: "croissants-in-paris",
+    title: "Croissants in Paris",
+    metaTitle: "Croissants in Paris | QuickPick",
+    description:
+      "Find croissants around Paris with quick restaurant and bakery details.",
+    food: "Croissants",
+    location: "Paris, France",
+    image: "/suggested/croissants.webp",
+
+    intro:
+      "Paris is one of the classic cities for croissants and bakeries. This guide helps you quickly compare nearby spots for a simple pastry stop.",
+
+    areas: ["Le Marais", "Saint-Germain", "Montmartre", "Latin Quarter"],
+
+    bestFor: ["Croissants", "Bakeries", "Breakfast", "Cafe stops"],
+
+    searchNote:
+      "For bakery-style searches, nearby options can change quickly, so check hours before heading out.",
+  },
+  {
+    slug: "pho-in-hanoi",
+    title: "Pho in Hanoi",
+    metaTitle: "Pho in Hanoi | QuickPick",
+    description:
+      "Find pho spots around Hanoi with ratings, distance, directions, and useful restaurant details.",
+    food: "Pho",
+    location: "Hanoi, Vietnam",
+    image: "/suggested/pho.webp",
+
+    intro:
+      "Hanoi is one of the best places to search for pho. This guide helps you compare nearby pho spots quickly and choose a practical option.",
+
+    areas: ["Old Quarter", "Hoan Kiem", "Ba Dinh", "Tay Ho"],
+
+    bestFor: ["Pho", "Vietnamese food", "Quick meals", "Local classics"],
+
+    searchNote:
+      "Pho places can be small or busy, so checking hours and distance first can save time.",
+  },
+  {
+    slug: "best-restaurants-in-toronto",
+    title: "Best Restaurants in Toronto",
+    metaTitle: "Best Restaurants in Toronto | QuickPick",
+    description:
+      "Find highly rated restaurants in Toronto with ratings, distance, directions, and useful restaurant details.",
+    food: "Restaurants",
+    location: "Toronto, Ontario",
+    image: "/guides/toronto-restaurants.webp",
+    heroImage: "/guides/toronto-restaurants-hero.webp",
+
+    updatedAt: "May 2026",
+
+    guideIntro:
+      "Toronto has a huge food scene, from casual neighbourhood spots to popular downtown restaurants. This guide is built to help you compare useful restaurant options quickly instead of scrolling through endless results.",
+
+    selectionNote:
+      "These recommendations are based on available restaurant data such as rating, location, distance, price level, and search relevance. Always confirm hours, menus, and availability before visiting.",
+
+    areas: ["Downtown Toronto", "Queen West", "Kensington Market", "Yorkville"],
+
+    bestFor: ["Restaurants", "Toronto food", "Dinner", "City exploring"],
+  },
+];

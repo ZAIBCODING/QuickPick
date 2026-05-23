@@ -2,6 +2,9 @@
 
 import { useState, useEffect, useRef } from "react";
 
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
+
 export default function SearchBar({ onSearch, onRandomSearch, presetSearch }) {
   const [foodQuery, setFoodQuery] = useState(""); // food
   const [locationQuery, setLocationQuery] = useState(""); // location
@@ -211,19 +214,16 @@ export default function SearchBar({ onSearch, onRandomSearch, presetSearch }) {
           setUserLongitude(longitude);
           setUsingCurrentLocation(true);
 
-          const response = await fetch(
-            "http://localhost:8000/api/reverse-location",
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                latitude,
-                longitude,
-              }),
+          const response = await fetch(`${API_BASE_URL}/api/reverse-location`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
             },
-          );
+            body: JSON.stringify({
+              latitude,
+              longitude,
+            }),
+          });
 
           const data = await response.json();
 
@@ -261,19 +261,16 @@ export default function SearchBar({ onSearch, onRandomSearch, presetSearch }) {
         setUserLongitude(finalLongitude);
         setUsingCurrentLocation(true);
 
-        const response = await fetch(
-          "http://localhost:8000/api/reverse-location",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              latitude: finalLatitude,
-              longitude: finalLongitude,
-            }),
+        const response = await fetch(`${API_BASE_URL}/api/reverse-location`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
           },
-        );
+          body: JSON.stringify({
+            latitude: finalLatitude,
+            longitude: finalLongitude,
+          }),
+        });
 
         const data = await response.json();
 

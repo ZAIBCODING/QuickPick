@@ -6,6 +6,9 @@ import SearchBar from "@/components/SearchBar";
 import RestaurantCard from "@/components/RestaurantCard";
 import HeroBackground from "@/components/HeroBackground";
 
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
+
 export default function Home() {
   const [restaurants, setRestaurants] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -57,7 +60,7 @@ export default function Home() {
 
       scrollToResults();
 
-      const response = await fetch("http://localhost:8000/api/search", {
+      const response = await fetch(`${API_BASE_URL}/api/search`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -91,7 +94,7 @@ export default function Home() {
 
       scrollToResults();
 
-      const response = await fetch("http://localhost:8000/api/random", {
+      const response = await fetch(`${API_BASE_URL}/api/random`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
