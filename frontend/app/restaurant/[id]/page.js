@@ -1,5 +1,8 @@
 import Link from "next/link";
 
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
+
 export const metadata = {
   title: "Restaurant Details",
   description:
@@ -25,7 +28,7 @@ export default async function Details({ params }) {
   const placeId = decodeURIComponent(id);
 
   const response = await fetch(
-    `http://localhost:8000/api/details/${encodeURIComponent(placeId)}`,
+    `${API_BASE_URL}/api/details/${encodeURIComponent(placeId)}`,
     {
       cache: "no-store",
     },
