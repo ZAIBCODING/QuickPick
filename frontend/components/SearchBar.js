@@ -24,6 +24,8 @@ export default function SearchBar({ onSearch, onRandomSearch, presetSearch }) {
 
   const [isRandomPicking, setIsRandomPicking] = useState(false);
 
+  const [locationError, setLocationError] = useState("");
+
   useEffect(() => {
     if (!presetSearch) return;
 
@@ -138,9 +140,12 @@ export default function SearchBar({ onSearch, onRandomSearch, presetSearch }) {
   }
 
   function handleLocationChange(event) {
-    // updates locationQuery value
-
     setLocationQuery(event.target.value);
+
+    setUserLatitude(null);
+    setUserLongitude(null);
+    setUsingCurrentLocation(false);
+    setLocationError("");
   }
 
   function handleOpenChange() {
@@ -200,49 +205,67 @@ export default function SearchBar({ onSearch, onRandomSearch, presetSearch }) {
     onSearch(searchData);
   }
 
-  async function handleUseCurrentLocation() {
-    if (!navigator.geolocation) {
-      console.log("Geolocation is not supported.");
-      return;
+  function getLocationErrorMessage(error) {
+    if (error?.code === 1) {
+      return "Location permission is blocked. Please allow location access in your browser settings or type your location manually.";
     }
 
-    setIsLocating(true);
+    if (error?.code === 2) {
+      return "We could not detect your location right now. Try again, or type your location manually.";
+    }
 
-    navigator.geolocation.getCurrentPosition(
-      async function (position) {
-        try {
-          const latitude = position.coords.latitude;
-          const longitude = position.coords.longitude;
+    if (error?.code === 3) {
+      return "Location took too long to respond. Try again, or type your location manually.";
+    }
 
-          setUserLatitude(latitude);
-          setUserLongitude(longitude);
-          setUsingCurrentLocation(true);
+    return "Location could not be found. Please type your location manually.";
+  }
 
-          const response = await fetch(`${API_BASE_URL}/api/reverse-location`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              latitude,
-              longitude,
-            }),
-          });
+  async function handleUseCurrentLocation() {
+    try {
+      setIsLocating(true);
+      setLocationError("");
 
-          const data = await response.json();
+      const position = await getBrowserLocation();
 
-          setLocationQuery(data.location);
-        } catch (err) {
-          console.error("Reverse location error:", err);
-        } finally {
-          setIsLocating(false);
-        }
-      },
-      function (error) {
-        console.error("Location error:", error);
-        setIsLocating(false);
-      },
-    );
+      const latitude = position.coords.latitude;
+      const longitude = position.coords.longitude;
+
+      setUserLatitude(latitude);
+      setUserLongitude(longitude);
+      setUsingCurrentLocation(true);
+
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/reverse-location`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            latitude,
+            longitude,
+          }),
+        },
+      );
+
+      if (!response.ok) {
+        throw new Error("Reverse location failed");
+      }
+
+      const data = await response.json();
+
+      setLocationQuery(data.location || "Current location");
+    } catch (err) {
+      console.error("Location error:", err);
+
+      setUserLatitude(null);
+      setUserLongitude(null);
+      setUsingCurrentLocation(false);
+      setLocationError(getLocationErrorMessage(err));
+    } finally {
+      setIsLocating(false);
+    }
   }
 
   async function handleSurpriseMe() {
@@ -370,6 +393,31 @@ export default function SearchBar({ onSearch, onRandomSearch, presetSearch }) {
           Find
         </button>
       </form>
+
+      {locationError && (
+        <div className="mt-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold leading-6 text-rose-800 shadow-sm">
+          <div className="flex gap-3">
+            <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-rose-100 text-xs font-extrabold text-rose-700">
+              !
+            </span>
+
+            <div>
+              <p>{locationError}</p>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setLocationError("");
+                  locationInputRef.current?.focus();
+                }}
+                className="mt-1 text-sm font-extrabold text-rose-700 underline underline-offset-4 hover:text-rose-900"
+              >
+                Type location instead
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="mt-4 grid gap-3 lg:grid-cols-[280px_1fr]">
         <button
