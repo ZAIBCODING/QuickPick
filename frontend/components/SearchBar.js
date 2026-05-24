@@ -123,7 +123,11 @@ export default function SearchBar({ onSearch, onRandomSearch, presetSearch }) {
         return;
       }
 
-      navigator.geolocation.getCurrentPosition(resolve, reject);
+      navigator.geolocation.getCurrentPosition(resolve, reject, {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 0,
+      });
     });
   }
 
