@@ -7,7 +7,10 @@ app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "https://quick-pick-mauve.vercel.app",],
+    allow_origins=["http://localhost:3000",
+    "https://quick-pick-mauve.vercel.app",
+    "https://tryquickpick.com",
+    "https://www.tryquickpick.com",],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
