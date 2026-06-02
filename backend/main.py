@@ -39,7 +39,6 @@ def search_food(search: SearchRequest):
     longitude=search.longitude,
   )
 
-  print(google_response)
   return google_response
 
 @app.get("/api/details/{place_id}")
