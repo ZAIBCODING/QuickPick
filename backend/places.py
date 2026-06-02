@@ -14,6 +14,8 @@ if not GOOGLE_PLACES_API_KEY:
 
 PLACES_TEXT_SEARCH_URL = "https://places.googleapis.com/v1/places:searchText"
 
+HTTP_TIMEOUT = 10.0
+
 
 def calculate_distance_km(origin_lat, origin_lng, place_lat, place_lng):
     earth_radius_km = 6371
@@ -47,7 +49,16 @@ def resolve_location_coordinates(location: str):
         "maxResultCount": 1,
     }
 
-    response = httpx.post(PLACES_TEXT_SEARCH_URL, headers=headers, json=body)
+    response = httpx.post(
+        PLACES_TEXT_SEARCH_URL,
+        headers=headers,
+        json=body,
+        timeout=HTTP_TIMEOUT,
+    )
+
+    print("Resolve location status:", response.status_code)
+    print("Resolve location response size:", len(response.content))
+
     response.raise_for_status()
 
     data = response.json()
@@ -172,10 +183,10 @@ def search_google_places(
     longitude: float | None = None,
 ):
     if latitude is not None and longitude is not None:
-      origin_coordinates = {
-          "lat": latitude,
-          "lng": longitude,
-      }
+        origin_coordinates = {
+            "lat": latitude,
+            "lng": longitude,
+        }
     else:
         origin_coordinates = resolve_location_coordinates(location)
 
@@ -255,9 +266,16 @@ def search_google_places(
     if price_levels:
         body["priceLevels"] = price_levels
 
-    response = httpx.post(PLACES_TEXT_SEARCH_URL, headers=headers, json=body)
+    response = httpx.post(
+        PLACES_TEXT_SEARCH_URL,
+        headers=headers,
+        json=body,
+        timeout=HTTP_TIMEOUT,
+    )
+
     print("Google status:", response.status_code)
-    print("Google response:", response.text)
+    print("Google response size:", len(response.content))
+
     response.raise_for_status()
 
     google_response = response.json()
@@ -266,6 +284,7 @@ def search_google_places(
     restaurants = filter_by_distance(restaurants, max_distance)
 
     return restaurants
+
 
 def get_place_photo_url(photo_name: str):
     if not photo_name:
@@ -280,16 +299,21 @@ def get_place_photo_url(photo_name: str):
         "skipHttpRedirect": "true",
     }
 
-    response = httpx.get(photo_media_url, params=params)
+    response = httpx.get(
+        photo_media_url,
+        params=params,
+        timeout=HTTP_TIMEOUT,
+    )
 
     print("Photo status:", response.status_code)
-    print("Photo response:", response.text)
+    print("Photo response size:", len(response.content))
 
     response.raise_for_status()
 
     photo_data = response.json()
 
     return photo_data.get("photoUri")
+
 
 def get_place_details(place_id):
     url = f"https://places.googleapis.com/v1/places/{place_id}"
@@ -300,10 +324,14 @@ def get_place_details(place_id):
         "X-Goog-FieldMask": "id,displayName,formattedAddress,rating,priceLevel,currentOpeningHours,internationalPhoneNumber,websiteUri,googleMapsUri,photos",
     }
 
-    response = httpx.get(url, headers=headers)
+    response = httpx.get(
+        url,
+        headers=headers,
+        timeout=HTTP_TIMEOUT,
+    )
 
     print("Google status:", response.status_code)
-    print("Google response:", response.text)
+    print("Google response size:", len(response.content))
 
     response.raise_for_status()
 
@@ -328,6 +356,7 @@ def get_place_details(place_id):
         "photoUrl": photo_url,
     }
 
+
 def get_address_component(address_components, component_type):
     for component in address_components:
         if component_type in component.get("types", []):
@@ -344,10 +373,14 @@ def get_readable_location(latitude, longitude):
         "key": GOOGLE_PLACES_API_KEY,
     }
 
-    response = httpx.get(url, params=params)
+    response = httpx.get(
+        url,
+        params=params,
+        timeout=HTTP_TIMEOUT,
+    )
 
     print("Reverse geocode status:", response.status_code)
-    print("Reverse geocode response:", response.text)
+    print("Reverse geocode response size:", len(response.content))
 
     response.raise_for_status()
 
@@ -371,6 +404,7 @@ def get_readable_location(latitude, longitude):
     return {
         "location": exact_address or "Current location"
     }
+
 
 def get_random_restaurant(
     food: str | None = None,
