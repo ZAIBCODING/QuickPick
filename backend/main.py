@@ -49,11 +49,6 @@ def home():
 
 @app.post("/api/search")
 def search_food(search: SearchRequest):
-  #testing
-  print("Food:", search.food)
-  print("Location:", search.location)
-  print("Max Price:", search.maxPrice)
-  print("Max Price Type:", type(search.maxPrice))
   
   google_response = search_google_places(
     food=search.food,
