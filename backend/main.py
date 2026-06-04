@@ -3,6 +3,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from schemas import SearchRequest, ReverseLocationRequest, RandomRestaurantRequest
 from places import search_google_places, get_place_details, get_readable_location, get_random_restaurant
 
+import os
+import psutil
+import time
+
+
 app = FastAPI()
 
 app.add_middleware(
@@ -15,6 +20,28 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+process = psutil.Process(os.getpid())
+
+@app.middleware("http")
+async def log_memory_usage(request, call_next):
+    before_mb = process.memory_info().rss / 1024 / 1024
+    start_time = time.time()
+
+    response = await call_next(request)
+
+    after_mb = process.memory_info().rss / 1024 / 1024
+    duration_ms = (time.time() - start_time) * 1000
+
+    print(
+        f"MEMORY path={request.url.path} "
+        f"before={before_mb:.1f}MB "
+        f"after={after_mb:.1f}MB "
+        f"change={after_mb - before_mb:.1f}MB "
+        f"time={duration_ms:.0f}ms"
+    )
+
+    return response
 
 @app.get("/")
 def home():
